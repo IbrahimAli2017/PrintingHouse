@@ -1,0 +1,375 @@
+﻿/* ── Global Resets ── */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #f0f4f8;
+    --surface: #ffffff;
+    --border: #dde3ec;
+    --accent: #4a7cf7;
+    --accent-light: #eef2ff;
+    --text: #1a2035;
+    --muted: #7b8aaa;
+    --label: #4a5370;
+    --section-title: #8494b8;
+    --shadow-card: 0 2px 8px rgba(30,50,90,.06), 0 16px 40px rgba(30,50,90,.08);
+    --transition: 0.2s cubic-bezier(.4,0,.2,1);
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: 'Cairo', sans-serif;
+    color: var(--text);
+    display: block; /* Changed from flex to allow container centering */
+    padding: 40px 32px;
+    padding-right: calc(240px + 32px); /* Accounts for Sidebar */
+    background-image: radial-gradient(ellipse at 80% 10%, rgba(74,124,247,.08) 0%, transparent 50%), radial-gradient(ellipse at 20% 90%, rgba(74,124,247,.06) 0%, transparent 50%);
+}
+
+/* ── Layout Containers ── */
+.index-page {
+    width: 100%;
+    max-width: 1200px; /* This makes the table wider */
+    margin: 0 auto; /* Centers the table area */
+    animation: fadeUp .45s ease-out;
+}
+
+/* ── Form Card (Create View) ── */
+.card {
+    width: 100%;
+    max-width: 800px; /* Keep forms slightly narrower for readability */
+    margin: 0 auto;
+    background: var(--surface);
+    border-radius: 20px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    animation: fadeUp .45s cubic-bezier(.4,0,.2,1) both;
+}
+
+/* ── Page Header ── */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 24px;
+    gap: 20px;
+}
+
+    .page-header h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+    }
+
+    .page-header p {
+        font-size: 14px;
+        color: var(--muted);
+    }
+
+/* ── Sidebar ── */
+.sidebar {
+    width: 240px;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    background: #ffffff;
+    border-left: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 8px;
+    overflow-y: auto;
+    z-index: 100;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px 20px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 12px;
+}
+
+    .sidebar-brand .brand-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--accent-light);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent);
+        font-size: 18px;
+    }
+
+.nav-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #a0aec0;
+    padding: 10px 12px 4px;
+    text-transform: uppercase;
+}
+
+.nav-item-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #4a5568;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+    .nav-item-link:hover {
+        background: #f1f5f9;
+    }
+
+    .nav-item-link.active {
+        background: var(--accent-light);
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+/* ── Table Styles ── */
+.table-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.table {
+    margin: 0;
+    width: 100%;
+}
+
+    .table thead th {
+        background: #f8fafc;
+        color: var(--section-title);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 16px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+/* ── Form Elements ── */
+.card-header {
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.header-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--accent-light);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+}
+
+.card-section {
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+}
+
+.section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--section-title);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    .section-label::before {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .field label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--label);
+    }
+
+.field-wrap {
+    position: relative;
+}
+
+    .field-wrap .icon {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        color: #b0bace;
+    }
+
+.field input, .searchInput {
+    width: 100%;
+    height: 44px;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0 40px 0 14px;
+    font-family: 'Cairo';
+    transition: var(--transition);
+}
+
+    .field input:focus, .searchInput:focus {
+        background: #fff;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(74,124,247,0.1);
+        outline: none;
+    }
+
+/* ── Buttons ── */
+.card-actions {
+    padding: 24px 32px;
+    display: flex;
+    /* justify-content: flex-start مع RTL بيخلي العناصر تبدأ من اليمين */
+    justify-content: flex-start;
+    flex-direction: row;
+    gap: 12px;
+    background: #fafbfd;
+    border-top: 1px solid var(--border);
+}
+
+.btn {
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: var(--transition);
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* زرار الإضافة */
+.btn-primary {
+    background: var(--accent);
+    color: #fff;
+    order: 1; /* عشان نضمن إنه أول واحد عاليمين */
+}
+
+
+
+    .btn-primary:hover {
+        background: #3a6cf0;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 15px rgba(74, 124, 247, 0.3);
+    }
+
+/* زرار الإلغاء */
+.btn-ghost {
+    background: #fff;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    order: 2;
+}
+    .btn-ghost:hover {
+        background: #f8fafc;
+        color: var(--text);
+        border-color: #cbd5e1;
+    }
+
+/* تظبط الأيقونة جوه الزرار */
+.btn svg, .btn i {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+/* Action Icons in Table */
+.btn-action {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: none;
+    transition: var(--transition);
+}
+
+.btn-edit {
+    background: var(--accent-light);
+    color: var(--accent);
+}
+
+.btn-delete {
+    background: #fee2e2;
+    color: #ef4444;
+}
+
+.btn-action:hover {
+    transform: scale(1.1);
+}
+
+/* ── Animations ── */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 1024px) {
+    body {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .sidebar {
+        display: none;
+    }
+    /* Add toggle logic later if needed */
+}

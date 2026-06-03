@@ -1,3 +1,11 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using PrintingHouseBLL;
+using PrintingHouseBLL.Services;
+using PrintingHouseDAL.Data.Context;
+using PrintingHouseDAL.Data.Repository;
+using PrintingHouseDAL.Data.UnitOfWork;
+
 namespace PrintingHousePL
 {
     public class Program
@@ -8,6 +16,14 @@ namespace PrintingHousePL
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            builder.Services.AddDbContext<SystemDbContext>(options =>
+
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+            );
+            builder.Services.AddScoped<IUnitOfWork,UnitOfWork>();
+            builder.Services.AddScoped<IClientService,ClientService>();
+            builder.Services.AddScoped<IClientRepository,ClientRepository>();
+            builder.Services.AddAutoMapper(X => X.AddProfile<MappingProfile>());
 
             var app = builder.Build();
 
@@ -28,7 +44,7 @@ namespace PrintingHousePL
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}");
+                pattern: "{controller=Client}/{action=Index}/{id?}");
 
             app.Run();
         }

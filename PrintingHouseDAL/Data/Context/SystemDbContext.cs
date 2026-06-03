@@ -1,0 +1,27 @@
+﻿using Microsoft.EntityFrameworkCore;
+using PrintingHouseDAL.Entity;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace PrintingHouseDAL.Data.Context
+{
+	public class SystemDbContext:DbContext
+	{
+		public SystemDbContext(DbContextOptions<SystemDbContext> options):base(options)
+		{
+			
+		}
+
+		protected override void OnModelCreating(ModelBuilder modelBuilder)
+		{
+			modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+		}
+
+		public DbSet<Client> Clients { get; set; }
+		public DbSet<ClientPhoneNumbers> ClientPhones { get; set; }
+	}
+}
