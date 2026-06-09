@@ -1,15 +1,20 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace PrintingHouseDAL.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class AddNonClusteredIndex : Migration
+    public partial class SolveUpdatedAtProblemAddingNonClusteredIndex : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropColumn(
+                name: "UpdatedAt",
+                table: "ClientPhones");
+
             migrationBuilder.CreateIndex(
                 name: "IX_Clients_CommercialRegister",
                 table: "Clients",
@@ -33,6 +38,12 @@ namespace PrintingHouseDAL.Data.Migrations
             migrationBuilder.DropIndex(
                 name: "IX_ClientPhones_PhoneNumber",
                 table: "ClientPhones");
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "UpdatedAt",
+                table: "ClientPhones",
+                type: "datetime2",
+                nullable: true);
         }
     }
 }

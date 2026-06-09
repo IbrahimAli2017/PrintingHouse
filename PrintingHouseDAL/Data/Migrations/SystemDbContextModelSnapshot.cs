@@ -81,9 +81,6 @@ namespace PrintingHouseDAL.Data.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GetDate()");
 
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
                     b.HasKey("PhoneNumber", "ClientId");
 
                     b.HasIndex("ClientId");

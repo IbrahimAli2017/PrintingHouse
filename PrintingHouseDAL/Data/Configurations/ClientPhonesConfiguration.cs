@@ -20,6 +20,7 @@ namespace PrintingHouseDAL.Data.Configurations
 			builder.HasOne(X=>X.Client).WithMany(X=>X.ClientPhoneNumbers).HasForeignKey(X=>X.ClientId);
 			builder.Property(X => X.CreatedAt).HasDefaultValueSql("GetDate()");
 			builder.HasIndex(X => X.PhoneNumber).IsUnique();
+			builder.Ignore(X => X.UpdatedAt);
 		}
 	}
 }

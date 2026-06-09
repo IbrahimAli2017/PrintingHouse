@@ -12,8 +12,8 @@ using PrintingHouseDAL.Data.Context;
 namespace PrintingHouseDAL.Data.Migrations
 {
     [DbContext(typeof(SystemDbContext))]
-    [Migration("20260603014255_AddNonClusteredIndex")]
-    partial class AddNonClusteredIndex
+    [Migration("20260609023235_SolveUpdatedAtProblem&AddingNonClusteredIndex")]
+    partial class SolveUpdatedAtProblemAddingNonClusteredIndex
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -83,9 +83,6 @@ namespace PrintingHouseDAL.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GetDate()");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
 
                     b.HasKey("PhoneNumber", "ClientId");
 
