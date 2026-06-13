@@ -15,5 +15,6 @@ namespace PrintingHouseDAL.Data.UnitOfWork
 		public IGenericRepository<TEntity> GetRepository<TEntity>() where TEntity:BaseEntity,new();
 
 		public IClientRepository ClientRepository { get; }
+		public IVendorRepository VendorRepository { get; }
 	}
 }

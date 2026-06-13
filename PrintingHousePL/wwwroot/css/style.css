@@ -349,6 +349,35 @@ body {
     transform: scale(1.1);
 }
 
+/* Dropdown (actions menu) styling to follow a material-like guideline */
+.dropdown-toggle.btn-ghost {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+}
+.dropdown-menu {
+    min-width: 160px;
+    border-radius: 12px;
+    padding: 6px 8px;
+    box-shadow: 0 6px 18px rgba(30,50,90,0.12);
+    border: 1px solid rgba(20,30,60,0.04);
+}
+.dropdown-item {
+    border-radius: 8px;
+    padding: 10px 12px;
+    transition: background 0.12s ease, transform 0.12s ease;
+}
+.dropdown-item i {
+    font-size: 16px;
+    margin-left: 10px;
+}
+.dropdown-item:hover {
+    background: rgba(74,124,247,0.06);
+}
+.dropdown-item.text-danger:hover {
+    background: rgba(239,68,68,0.06);
+}
+
 /* ── Animations ── */
 @keyframes fadeUp {
     from {

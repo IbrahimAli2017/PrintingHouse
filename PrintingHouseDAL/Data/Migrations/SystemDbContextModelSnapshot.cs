@@ -17,7 +17,7 @@ namespace PrintingHouseDAL.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.23")
+                .HasAnnotation("ProductVersion", "9.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -94,6 +94,99 @@ namespace PrintingHouseDAL.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PrintingHouseDAL.Entity.ResponsiblePersonEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("VendorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VendorId");
+
+                    b.ToTable("ResponsiblePersons");
+                });
+
+            modelBuilder.Entity("PrintingHouseDAL.Entity.Vendor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<double>("Balance")
+                        .HasColumnType("float");
+
+                    b.Property<string>("CommercialRegister")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Vendors");
+                });
+
+            modelBuilder.Entity("PrintingHouseDAL.Entity.VendorPhoneNumbers", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("VendorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VendorId");
+
+                    b.ToTable("VendorPhones");
+                });
+
             modelBuilder.Entity("PrintingHouseDAL.Entity.Client", b =>
                 {
                     b.OwnsOne("PrintingHouseDAL.Shared.Address", "Address", b1 =>
@@ -136,9 +229,63 @@ namespace PrintingHouseDAL.Data.Migrations
                     b.Navigation("Client");
                 });
 
+            modelBuilder.Entity("PrintingHouseDAL.Entity.ResponsiblePersonEntity", b =>
+                {
+                    b.HasOne("PrintingHouseDAL.Entity.Vendor", "Vendor")
+                        .WithMany("ResponsiblePersons")
+                        .HasForeignKey("VendorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vendor");
+                });
+
+            modelBuilder.Entity("PrintingHouseDAL.Entity.Vendor", b =>
+                {
+                    b.OwnsOne("PrintingHouseDAL.Shared.Address", "Address", b1 =>
+                        {
+                            b1.Property<int>("VendorId")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("City")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("Street")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.HasKey("VendorId");
+
+                            b1.ToTable("Vendors");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VendorId");
+                        });
+
+                    b.Navigation("Address")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PrintingHouseDAL.Entity.VendorPhoneNumbers", b =>
+                {
+                    b.HasOne("PrintingHouseDAL.Entity.Vendor", "Vendor")
+                        .WithMany()
+                        .HasForeignKey("VendorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vendor");
+                });
+
             modelBuilder.Entity("PrintingHouseDAL.Entity.Client", b =>
                 {
                     b.Navigation("ClientPhoneNumbers");
+                });
+
+            modelBuilder.Entity("PrintingHouseDAL.Entity.Vendor", b =>
+                {
+                    b.Navigation("ResponsiblePersons");
                 });
 #pragma warning restore 612, 618
         }

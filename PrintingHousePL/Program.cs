@@ -22,7 +22,9 @@ namespace PrintingHousePL
             );
             builder.Services.AddScoped<IUnitOfWork,UnitOfWork>();
             builder.Services.AddScoped<IClientService,ClientService>();
+            builder.Services.AddScoped<IVendorService,VendorService>();
             builder.Services.AddScoped<IClientRepository,ClientRepository>();
+            builder.Services.AddScoped<IVendorRepository,VendorRepository>();
             builder.Services.AddAutoMapper(X => X.AddProfile<MappingProfile>());
 
             var app = builder.Build();

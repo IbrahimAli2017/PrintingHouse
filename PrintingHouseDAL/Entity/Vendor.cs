@@ -7,8 +7,9 @@ using System.Threading.Tasks;
 
 namespace PrintingHouseDAL.Entity
 {
-	public class Vendor:Person
+	public class Vendor:OrganizationEntity
 	{
-		public ICollection<VendorPhoneNumbers> VendorPhoneNumbers { get; set; }
+		public Double Balance { get; set; } = 0.0;
+        public ICollection<ResponsiblePersonEntity> ResponsiblePersons{ get; set; }
 	}
 }

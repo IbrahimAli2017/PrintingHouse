@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace PrintingHouseDAL.Data.Configurations
 {
-	public class PersonConfiguration<T> : IEntityTypeConfiguration<T> where T : Person, new()
+	public class PersonConfiguration<T> : IEntityTypeConfiguration<T> where T : OrganizationEntity, new()
 	{
 		public void Configure(EntityTypeBuilder<T> builder)
 		{

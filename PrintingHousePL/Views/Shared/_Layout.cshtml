@@ -1,15 +1,19 @@
 ﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 	<title>ERP</title>
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css"/>
 	<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
-	<link rel="stylesheet" href="~/css/style.css">
+	<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+	<link rel="stylesheet" href="~/css/style.css"/>
 </head>
 <body>
+	@{
+		var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+		var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+	}
 	<div class="sidebar">
 
 		<!-- الشعار -->
@@ -27,15 +31,15 @@
 		<span class="nav-section-label">القوائم الرئيسية</span>
 		<nav class="nav flex-column">
 
-			<a class="nav-link nav-item-link active" href="index.html">
-				<i class="ti ti-building"></i>
-				العملاء
-			</a>
+		<a class="nav-link nav-item-link @(currentController == "Client" ? "active" : "")" asp-controller="Client" asp-action="Index">
+			<i class="ti ti-building"></i>
+			العملاء
+		</a>
 
-			<a class="nav-link nav-item-link" href="vendor.html">
-				<i class="ti ti-users"></i>
-				الموردون
-			</a>
+		<a class="nav-link nav-item-link @(currentController == "Vendor" ? "active" : "")" asp-controller="Vendor" asp-action="Index">
+			<i class="ti ti-users"></i>
+			الموردون
+		</a>
 
 			<a class="nav-link nav-item-link" href="#">
 				<i class="ti ti-file-text"></i>

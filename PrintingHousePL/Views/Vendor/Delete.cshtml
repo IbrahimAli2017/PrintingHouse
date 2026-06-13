@@ -1,0 +1,22 @@
+@model ClientViewModel
+<div class="container py-5">
+	<h3>تأكيد الحذف</h3>
+	<p>هل تريد حذف المورد التالي؟</p>
+	<dl class="row">
+		<dt class="col-sm-3">الاسم</dt>
+		<dd class="col-sm-9">@Model.Name</dd>
+
+		<dt class="col-sm-3">السجل التجاري</dt>
+		<dd class="col-sm-9">@Model.CommercialRegisterDisplay</dd>
+
+		<dt class="col-sm-3">الشخص المسؤول</dt>
+		<dd class="col-sm-9">@Model.ResponsibleName</dd>
+	</dl>
+
+	<form asp-action="DeleteConfirmed" method="post">
+		@Html.AntiForgeryToken()
+		<input type="hidden" name="id" value="@Model.Id" />
+		<button type="submit" class="btn btn-danger">حذف</button>
+		<a asp-action="Index" class="btn btn-secondary">إلغاء</a>
+	</form>
+</div>

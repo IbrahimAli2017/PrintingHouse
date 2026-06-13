@@ -1,0 +1,168 @@
+@model UpdatedVendorViewModel
+
+<div class="index-page">
+	<form asp-controller="Vendor" asp-action="Edit" method="post">
+		@Html.AntiForgeryToken()
+		<input type="hidden" asp-for="Id" />
+
+		<div asp-validation-summary="All" class="text-danger"></div>
+		<div class="card">
+			<div class="card-header">
+				<h1>تعديل مورد</h1>
+			</div>
+
+			<div class="card-section">
+				<div class="section-label">بيانات المورد</div>
+				<div class="grid-2">
+					<div class="field">
+						<label asp-for="Name">اسم المورد</label>
+						<div class="field-wrap">
+							<input asp-for="Name" type="text" />
+						</div>
+						<span asp-validation-for="Name" class="text-danger" />
+					</div>
+
+					<div class="field">
+						<label asp-for="CommercialRegister">السجل التجاري (اختياري)</label>
+						<div class="field-wrap">
+							<input asp-for="CommercialRegister" type="text" />
+							<span asp-validation-for="CommercialRegister" class="text-danger" />
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card-section">
+				<div class="section-label">العنوان</div>
+				<div class="grid-2">
+					<div class="field">
+						<label asp-for="City">المدينة</label>
+						<div class="field-wrap">
+							<input asp-for="City" type="text" />
+							<span asp-validation-for="City" class="text-danger" />
+						</div>
+					</div>
+					<div class="field">
+						<label asp-for="Street">الشارع</label>
+						<div class="field-wrap">
+							<input asp-for="Street" type="text" />
+							<span asp-validation-for="Street" class="text-danger" />
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card-section">
+				<div class="section-label">الأشخاص المسؤولون</div>
+				<div>
+					<button type="button" id="addPersonBtn" class="btn btn-sm btn-outline-primary mb-3">إضافة شخص مسؤول</button>
+					<div id="personsContainer">
+						@if (Model.ResponsiblePersons != null)
+						{
+							int idx = 0;
+							foreach (var p in Model.ResponsiblePersons)
+							{
+								<div class="person-card card mb-3 p-3 border">
+									<div class="d-flex justify-content-between align-items-center mb-2">
+										<strong>شخص مسؤول</strong>
+										<button type="button" class="btn btn-sm btn-danger remove-person">حذف</button>
+									</div>
+									<div class="grid-2">
+										<div class="field">
+											<label>الاسم</label>
+											<div class="field-wrap">
+												<input name="ResponsiblePersons[@idx].Name" value="@p.Name" type="text" placeholder="الاسم" class="form-control" required />
+											</div>
+										</div>
+										<div class="field">
+											<label>رقم الهاتف</label>
+											<div class="field-wrap">
+												<input name="ResponsiblePersons[@idx].Phone" value="@p.Phone" type="tel" placeholder="مثال: 01000000000" dir="ltr" class="form-control" required pattern="^(010|012|015|011)\d{8}$" />
+											</div>
+										</div>
+										<div class="field" style="grid-column:1 / -1;">
+											<label>الوصف (اختياري)</label>
+											<div class="field-wrap">
+												<input name="ResponsiblePersons[@idx].Description" value="@p.Description" type="text" placeholder="ملاحظة عن هذا الشخص" class="form-control" />
+											</div>
+										</div>
+									</div>
+								</div>
+								idx++;
+							}
+						}
+					</div>
+
+					<div id="personTemplate" style="display:none;">
+						<div class="person-card card mb-3 p-3 border">
+							<div class="d-flex justify-content-between align-items-center mb-2">
+								<strong>شخص مسؤول</strong>
+								<button type="button" class="btn btn-sm btn-danger remove-person">حذف</button>
+							</div>
+							<div class="grid-2">
+								<div class="field">
+									<label>الاسم</label>
+									<div class="field-wrap">
+										<input name="ResponsiblePersons[__index__].Name" type="text" placeholder="الاسم" class="form-control" required />
+									</div>
+								</div>
+								<div class="field">
+									<label>رقم الهاتف</label>
+									<div class="field-wrap">
+										<input name="ResponsiblePersons[__index__].Phone" type="tel" placeholder="مثال: 01000000000" dir="ltr" class="form-control" required pattern="^(010|012|015|011)\d{8}$" />
+									</div>
+								</div>
+								<div class="field" style="grid-column:1 / -1;">
+									<label>الوصف (اختياري)</label>
+									<div class="field-wrap">
+										<input name="ResponsiblePersons[__index__].Description" type="text" placeholder="ملاحظة عن هذا الشخص" class="form-control" />
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card-actions">
+				<button type="submit" class="btn btn-primary">حفظ</button>
+				<a asp-controller="Vendor" asp-action="Index" class="btn btn-ghost">إلغاء</a>
+			</div>
+
+		</div>
+	</form>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+	<script>
+		(function () {
+			let index = document.querySelectorAll('#personsContainer .person-card').length || 0;
+			const addBtn = document.getElementById('addPersonBtn');
+			const container = document.getElementById('personsContainer');
+			const template = document.getElementById('personTemplate').innerHTML;
+
+			function addPerson(data) {
+				let html = template.replace(/__index__/g, index.toString());
+				const div = document.createElement('div');
+				div.innerHTML = html;
+				container.appendChild(div);
+
+				const removeBtn = div.querySelector('.remove-person');
+				removeBtn.addEventListener('click', () => div.remove());
+
+				if (window.jQuery && window.jQuery.validator && window.jQuery.validator.unobtrusive) {
+					window.jQuery.validator.unobtrusive.parse(div);
+				}
+
+				index++;
+			}
+
+			addBtn.addEventListener('click', () => addPerson());
+
+			document.querySelectorAll('.remove-person').forEach(btn => btn.addEventListener('click', function () {
+				this.closest('.person-card')?.remove();
+			}));
+		})();
+	</script>
+}

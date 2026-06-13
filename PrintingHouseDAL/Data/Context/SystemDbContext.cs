@@ -23,5 +23,8 @@ namespace PrintingHouseDAL.Data.Context
 
 		public DbSet<Client> Clients { get; set; }
 		public DbSet<ClientPhoneNumbers> ClientPhones { get; set; }
+		public DbSet<Vendor> Vendors { get; set; }
+		public DbSet<VendorPhoneNumbers> VendorPhones { get; set; }
+		public DbSet<ResponsiblePersonEntity> ResponsiblePersons { get; set; }
 	}
 }

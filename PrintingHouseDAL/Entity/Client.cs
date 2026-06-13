@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace PrintingHouseDAL.Entity
 {
-	public class Client:Person
+	public class Client:OrganizationEntity
 	{
 		public string ResponsibleFname { get; set; } = null!;
 		public string ResponsibleLname { get; set; } = null!;
