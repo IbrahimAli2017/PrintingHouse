@@ -51,6 +51,21 @@
 				فاتورة شراء ورقية
 			</a>
 
+			<a class="nav-link nav-item-link @(currentController == "PurchaseInvoice" ? "active" : "")" asp-controller="PurchaseInvoice" asp-action="Index">
+				<i class="ti ti-receipt"></i>
+				فواتير الشراء
+			</a>
+
+			<a class="nav-link nav-item-link @(currentController == "InvoiceType" ? "active" : "")" asp-controller="InvoiceType" asp-action="Index">
+				<i class="ti ti-layout-list"></i>
+				انواع الفواتير
+			</a>
+
+			<a class="nav-link nav-item-link @(currentController == "ServiceType" ? "active" : "")" asp-controller="ServiceType" asp-action="Index">
+				<i class="ti ti-tools"></i>
+				انواع الخدمات
+			</a>
+
 		</nav>
 
 	</div>

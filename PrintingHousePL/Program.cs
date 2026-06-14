@@ -5,6 +5,8 @@ using PrintingHouseBLL.Services;
 using PrintingHouseDAL.Data.Context;
 using PrintingHouseDAL.Data.Repository;
 using PrintingHouseDAL.Data.UnitOfWork;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace PrintingHousePL
 {
@@ -22,12 +24,18 @@ namespace PrintingHousePL
             );
             builder.Services.AddScoped<IUnitOfWork,UnitOfWork>();
             builder.Services.AddScoped<IClientService,ClientService>();
+            builder.Services.AddScoped<IPurchaseInvoiceService>(sp => ActivatorUtilities.CreateInstance<PurchaseInvoiceService>(sp));
             builder.Services.AddScoped<IVendorService,VendorService>();
             builder.Services.AddScoped<IClientRepository,ClientRepository>();
             builder.Services.AddScoped<IVendorRepository,VendorRepository>();
             builder.Services.AddAutoMapper(X => X.AddProfile<MappingProfile>());
 
             var app = builder.Build();
+
+            // Note: automatic database migration is disabled to avoid PendingModelChanges errors at startup.
+            // Please run migrations manually after reviewing changes:
+            // dotnet ef migrations add <Name> --project PrintingHouseDAL --startup-project PrintingHousePL
+            // dotnet ef database update --project PrintingHouseDAL --startup-project PrintingHousePL
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

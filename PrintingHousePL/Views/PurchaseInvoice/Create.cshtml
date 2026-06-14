@@ -1,0 +1,116 @@
+@model PrintingHouseBLL.ViewModels.CreatePurchaseInvoiceViewModel
+
+@{
+	ViewData["Title"] = "Create Purchase Invoice";
+}
+
+<h2>Create Purchase Invoice</h2>
+
+<form asp-action="Create" method="post">
+	<div class="form-group">
+		<label>Invoice Number</label>
+		<input asp-for="InvoiceNumber" class="form-control" />
+	</div>
+	<div class="form-group">
+		<label>Supplier</label>
+		<select asp-for="SupplierId" class="form-control" asp-items="@(new SelectList(ViewBag.Vendors as System.Collections.IEnumerable, "Value", "Text"))"></select>
+	</div>
+	<div class="form-group">
+		<label>Invoice Type</label>
+		<select asp-for="InvoiceTypeId" id="invoiceType" class="form-control" asp-items="@(new SelectList(ViewBag.InvoiceTypes as System.Collections.IEnumerable, "Value", "Text"))"></select>
+	</div>
+	<div class="form-group">
+		<label>Invoice Date</label>
+		<input asp-for="InvoiceDate" type="date" class="form-control" />
+	</div>
+
+	<h4>Lines</h4>
+	<table class="table" id="linesTable">
+		<thead>
+			<tr>
+				<th>Description</th>
+				<th class="service-col">Service Type</th>
+				<th class="paper-col">Paper Type</th>
+				<th>Quantity</th>
+				<th>Unit Price</th>
+				<th>Line Total</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+		</tbody>
+	</table>
+
+	<button type="button" id="addLine" class="btn btn-secondary">Add Line</button>
+
+	<div class="form-group mt-3">
+		<label>Notes</label>
+		<textarea asp-for="Notes" class="form-control"></textarea>
+	</div>
+
+	<button type="submit" class="btn btn-primary">Save</button>
+</form>
+
+<script>
+	let lineIndex = 0;
+	function createRow() {
+		const invoiceType = document.getElementById('invoiceType').value;
+		const tbody = document.querySelector('#linesTable tbody');
+		const tr = document.createElement('tr');
+
+		tr.innerHTML = `
+			<td><input name="Lines[${lineIndex}].Description" class="form-control"/></td>
+			<td class="service-col"><select name="Lines[${lineIndex}].ServiceTypeId" class="form-control">@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ServiceTypes))</select></td>
+			<td class="paper-col"><input name="Lines[${lineIndex}].PaperType" class="form-control"/></td>
+			<td><input name="Lines[${lineIndex}].Quantity" class="form-control qty" value="1"/></td>
+			<td><input name="Lines[${lineIndex}].UnitPrice" class="form-control price" value="0"/></td>
+			<td><input name="Lines[${lineIndex}].LineTotal" class="form-control total" readonly/></td>
+			<td><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();recalcTotal();">Remove</button></td>
+		`;
+
+		tbody.appendChild(tr);
+		bindCalc(tr);
+		adjustVisibleColumns();
+		lineIndex++;
+	}
+
+	function bindCalc(tr) {
+		const qty = tr.querySelector('.qty');
+		const price = tr.querySelector('.price');
+		const total = tr.querySelector('.total');
+		function calc() { total.value = (parseFloat(qty.value || 0) * parseFloat(price.value || 0)).toFixed(2); recalcTotal(); }
+		qty.addEventListener('input', calc);
+		price.addEventListener('input', calc);
+		calc();
+	}
+
+	function recalcTotal() {
+		const totals = document.querySelectorAll('.total');
+		let sum = 0;
+		totals.forEach(t => sum += parseFloat(t.value || 0));
+		// you can show sum somewhere if needed
+	}
+
+	function adjustVisibleColumns() {
+		const invoiceType = document.getElementById('invoiceType').value;
+		const serviceCols = document.querySelectorAll('.service-col');
+		const paperCols = document.querySelectorAll('.paper-col');
+		if (invoiceType === '') return;
+		// assume invoiceType ids: 1=Normal,2=Service,3=Paper (admin manages)
+		if (invoiceType === '2') {
+			serviceCols.forEach(c => c.style.display = 'table-cell');
+			paperCols.forEach(c => c.style.display = 'none');
+		} else if (invoiceType === '3') {
+			serviceCols.forEach(c => c.style.display = 'none');
+			paperCols.forEach(c => c.style.display = 'table-cell');
+		} else {
+			serviceCols.forEach(c => c.style.display = 'none');
+			paperCols.forEach(c => c.style.display = 'none');
+		}
+	}
+
+	document.getElementById('addLine').addEventListener('click', createRow);
+	document.getElementById('invoiceType').addEventListener('change', adjustVisibleColumns);
+	// initialize one row
+	createRow();
+</script>

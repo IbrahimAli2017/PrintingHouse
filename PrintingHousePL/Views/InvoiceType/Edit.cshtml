@@ -1,0 +1,44 @@
+@model PrintingHouseDAL.Entity.InvoiceType
+
+<div class="index-page">
+	<form asp-action="Edit" method="post">
+		@Html.AntiForgeryToken()
+		<input type="hidden" asp-for="Id" />
+
+		<div asp-validation-summary="All" class="text-danger"></div>
+		<div class="card">
+			<div class="card-header">
+				<h1>تعديل نوع الفاتورة</h1>
+			</div>
+
+			<div class="card-section">
+				<div class="section-label">بيانات نوع الفاتورة</div>
+				<div class="grid-2">
+					<div class="field">
+						<label asp-for="Name">الاسم</label>
+						<div class="field-wrap">
+							<input asp-for="Name" type="text" />
+						</div>
+						<span asp-validation-for="Name" class="text-danger" />
+					</div>
+
+					<div class="field" style="grid-column:1 / -1;">
+						<label asp-for="Description">الوصف</label>
+						<div class="field-wrap">
+							<textarea asp-for="Description" rows="3"></textarea>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card-actions">
+				<button type="submit" class="btn btn-primary">حفظ</button>
+				<a asp-action="Index" class="btn btn-ghost">إلغاء</a>
+			</div>
+		</div>
+	</form>
+</div>
+
+@section Scripts{
+	<partial name="_ValidationScriptsPartial" />
+}
