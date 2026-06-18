@@ -1,116 +1,459 @@
 @model PrintingHouseBLL.ViewModels.CreatePurchaseInvoiceViewModel
 
 @{
-	ViewData["Title"] = "Create Purchase Invoice";
+ViewData["Title"] = "إنشاء فاتورة شراء";
+
+var isEdit = ViewBag.IsEdit == true;
+var actionName = isEdit ? "Edit" : "Create";
+
 }
 
-<h2>Create Purchase Invoice</h2>
+<style>
+    body {
+        background-color: #f5f7fb;
+    }
+    .header-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: #eef4ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 
-<form asp-action="Create" method="post">
-	<div class="form-group">
-		<label>Invoice Number</label>
-		<input asp-for="InvoiceNumber" class="form-control" />
-	</div>
-	<div class="form-group">
-		<label>Supplier</label>
-		<select asp-for="SupplierId" class="form-control" asp-items="@(new SelectList(ViewBag.Vendors as System.Collections.IEnumerable, "Value", "Text"))"></select>
-	</div>
-	<div class="form-group">
-		<label>Invoice Type</label>
-		<select asp-for="InvoiceTypeId" id="invoiceType" class="form-control" asp-items="@(new SelectList(ViewBag.InvoiceTypes as System.Collections.IEnumerable, "Value", "Text"))"></select>
-	</div>
-	<div class="form-group">
-		<label>Invoice Date</label>
-		<input asp-for="InvoiceDate" type="date" class="form-control" />
-	</div>
+.card-header h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
 
-	<h4>Lines</h4>
-	<table class="table" id="linesTable">
-		<thead>
-			<tr>
-				<th>Description</th>
-				<th class="service-col">Service Type</th>
-				<th class="paper-col">Paper Type</th>
-				<th>Quantity</th>
-				<th>Unit Price</th>
-				<th>Line Total</th>
-				<th></th>
-			</tr>
-		</thead>
-		<tbody>
-		</tbody>
-	</table>
+.card-header p {
+    margin: 0;
+    color: #6b7280;
+}
 
-	<button type="button" id="addLine" class="btn btn-secondary">Add Line</button>
 
-	<div class="form-group mt-3">
-		<label>Notes</label>
-		<textarea asp-for="Notes" class="form-control"></textarea>
-	</div>
+    .page-card {
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    }
 
-	<button type="submit" class="btn btn-primary">Save</button>
+    .page-card .card-header {
+        background: white;
+        border-bottom: 1px solid #eee;
+        font-weight: 600;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 10px;
+    }
+
+    .btn {
+        border-radius: 10px;
+    }
+
+    .table th {
+        white-space: nowrap;
+    }
+
+    .total-cell {
+        font-weight: bold;
+    }
+
+    .invoice-total {
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+<form asp-action="@actionName" method="post">
+
+    @Html.AntiForgeryToken()
+
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+    @if (!ViewData.ModelState.IsValid)
+{
+    <div asp-validation-summary="All"
+         class="alert alert-danger mb-4">
+    </div>
+}
+<div class="card page-card mb-4">
+
+    <!-- Header -->
+    <div class="card-header d-flex align-items-center gap-3 py-4">
+
+        <div class="header-icon">
+            <svg fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 viewBox="0 0 24 24"
+                 width="48"
+                 height="48">
+                <path stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+        </div>
+
+        <div>
+            <h1 class="mb-1 fs-3">
+                @(isEdit ? "تعديل فاتورة شراء" : "إضافة فاتورة شراء")
+            </h1>
+
+            <p class="text-muted mb-0">
+                @(isEdit
+                    ? "تعديل بيانات فاتورة الشراء والبنود الخاصة بها"
+                    : "أدخل بيانات فاتورة الشراء والبنود الخاصة بها")
+            </p>
+        </div>
+
+    </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <label class="form-label">رقم الفاتورة</label>
+
+                    @if (isEdit)
+                    {
+                        <input class="form-control"
+                               value="@Model.InvoiceNumber"
+                               readonly />
+                    }
+                    else
+                    {
+                        <input class="form-control"
+                               value="سيتم إنشاؤه تلقائياً"
+                               readonly />
+                    }
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="SupplierId" class="form-label">
+                        المورد
+                    </label>
+
+                    <select asp-for="SupplierId"
+                            class="form-select"
+                            asp-items="@(ViewBag.Vendors as IEnumerable<SelectListItem>)">
+                    </select>
+
+                    <span asp-validation-for="SupplierId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="InvoiceTypeId"
+                           class="form-label">
+                        نوع الفاتورة
+                    </label>
+
+                    <select asp-for="InvoiceTypeId"
+                            class="form-select"
+                            asp-items="@(ViewBag.InvoiceTypes as IEnumerable<SelectListItem>)">
+                    </select>
+
+                    <span asp-validation-for="InvoiceTypeId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="InvoiceDate"
+                           class="form-label">
+                        تاريخ الفاتورة
+                    </label>
+
+                    <input asp-for="InvoiceDate"
+                           type="date"
+                           class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="WorkOrderId" class="form-label">
+                        أمر التشغيل
+                    </label>
+
+                    <select asp-for="WorkOrderId"
+                            class="form-select">
+
+                        <option value="">بدون أمر تشغيل</option>
+
+                        @foreach (var item in ViewBag.WorkOrders)
+                        {
+                            <option value="@item.Value">
+                                @item.Text
+                            </option>
+                        }
+                    </select>
+              </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Items -->
+    <div class="card page-card mb-4">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>بنود الفاتورة</span>
+
+            <button type="button"
+                    id="addLine"
+                    class="btn btn-primary">
+                إضافة بند
+            </button>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered align-middle"
+                       id="linesTable">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:40%">الوصف</th>
+                            <th>الكمية</th>
+                            <th>سعر الوحدة</th>
+                            <th>الإجمالي</th>
+                            <th style="width:90px"></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.Items != null && Model.Items.Any())
+                        {
+                            for (int i = 0; i < Model.Items.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <textarea name="Items[@i].Description"
+                                                    class="form-control"
+                                                    rows="3">@Model.Items[i].Description</textarea>
+                                    </td>
+
+                                    <td>
+                                        <input name="Items[@i].Quantity"
+                                               value="@Model.Items[i].Quantity"
+                                               class="form-control qty" />
+                                    </td>
+
+                                    <td>
+                                        <input name="Items[@i].UnitPrice"
+                                               value="@Model.Items[i].UnitPrice"
+                                               class="form-control price" />
+                                    </td>
+
+                                    <td>
+                                        <input name="Items[@i].Total"
+                                               value="@Model.Items[i].Total"
+                                               class="form-control total"
+                                               readonly />
+                                    </td>
+
+                                    <td>
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm"
+                                                onclick="removeRow(this)">
+                                            حذف
+                                        </button>
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="text-end mt-3">
+                إجمالي الفاتورة:
+                <span id="invoiceTotal"
+                      class="invoice-total">
+                    0.00
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Notes -->
+    <div class="card page-card mb-4">
+
+        <div class="card-header">
+            ملاحظات
+        </div>
+
+        <div class="card-body">
+
+            <textarea asp-for="Notes"
+                      class="form-control"
+                      rows="4"></textarea>
+
+        </div>
+
+    </div>
+    <div class="d-flex justify-content-end gap-2 mt-4">
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+        إلغاء
+    </a>
+
+    <button type="submit"
+            class="btn btn-primary px-4">
+
+        @(isEdit ? "حفظ التعديلات" : "حفظ الفاتورة")
+
+    </button>
+
+</div>
 </form>
 
+</div>
+
+@section Scripts {
+
+<partial name="_ValidationScriptsPartial" />
+
 <script>
-	let lineIndex = 0;
-	function createRow() {
-		const invoiceType = document.getElementById('invoiceType').value;
-		const tbody = document.querySelector('#linesTable tbody');
-		const tr = document.createElement('tr');
 
-		tr.innerHTML = `
-			<td><input name="Lines[${lineIndex}].Description" class="form-control"/></td>
-			<td class="service-col"><select name="Lines[${lineIndex}].ServiceTypeId" class="form-control">@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ServiceTypes))</select></td>
-			<td class="paper-col"><input name="Lines[${lineIndex}].PaperType" class="form-control"/></td>
-			<td><input name="Lines[${lineIndex}].Quantity" class="form-control qty" value="1"/></td>
-			<td><input name="Lines[${lineIndex}].UnitPrice" class="form-control price" value="0"/></td>
-			<td><input name="Lines[${lineIndex}].LineTotal" class="form-control total" readonly/></td>
-			<td><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();recalcTotal();">Remove</button></td>
-		`;
+    let lineIndex = @(Model?.Items?.Count ?? 0);
 
-		tbody.appendChild(tr);
-		bindCalc(tr);
-		adjustVisibleColumns();
-		lineIndex++;
-	}
+    function createRow() {
 
-	function bindCalc(tr) {
-		const qty = tr.querySelector('.qty');
-		const price = tr.querySelector('.price');
-		const total = tr.querySelector('.total');
-		function calc() { total.value = (parseFloat(qty.value || 0) * parseFloat(price.value || 0)).toFixed(2); recalcTotal(); }
-		qty.addEventListener('input', calc);
-		price.addEventListener('input', calc);
-		calc();
-	}
+        const tbody =
+            document.querySelector('#linesTable tbody');
 
-	function recalcTotal() {
-		const totals = document.querySelectorAll('.total');
-		let sum = 0;
-		totals.forEach(t => sum += parseFloat(t.value || 0));
-		// you can show sum somewhere if needed
-	}
+        const tr =
+            document.createElement('tr');
 
-	function adjustVisibleColumns() {
-		const invoiceType = document.getElementById('invoiceType').value;
-		const serviceCols = document.querySelectorAll('.service-col');
-		const paperCols = document.querySelectorAll('.paper-col');
-		if (invoiceType === '') return;
-		// assume invoiceType ids: 1=Normal,2=Service,3=Paper (admin manages)
-		if (invoiceType === '2') {
-			serviceCols.forEach(c => c.style.display = 'table-cell');
-			paperCols.forEach(c => c.style.display = 'none');
-		} else if (invoiceType === '3') {
-			serviceCols.forEach(c => c.style.display = 'none');
-			paperCols.forEach(c => c.style.display = 'table-cell');
-		} else {
-			serviceCols.forEach(c => c.style.display = 'none');
-			paperCols.forEach(c => c.style.display = 'none');
-		}
-	}
+        tr.innerHTML = `
+            <td>
+                <textarea name="Items[${lineIndex}].Description"
+                          class="form-control"
+                          rows="3"></textarea>
+            </td>
 
-	document.getElementById('addLine').addEventListener('click', createRow);
-	document.getElementById('invoiceType').addEventListener('change', adjustVisibleColumns);
-	// initialize one row
-	createRow();
+            <td>
+                <input name="Items[${lineIndex}].Quantity"
+                       value="1"
+                       class="form-control qty"/>
+            </td>
+
+            <td>
+                <input name="Items[${lineIndex}].UnitPrice"
+                       value="0"
+                       class="form-control price"/>
+            </td>
+
+            <td>
+                <input name="Items[${lineIndex}].Total"
+                       class="form-control total"
+                       readonly/>
+            </td>
+
+            <td>
+                <button type="button"
+                        class="btn btn-danger btn-sm"
+                        onclick="removeRow(this)">
+                    حذف
+                </button>
+            </td>
+        `;
+
+        tbody.appendChild(tr);
+
+        bindCalc(tr);
+
+        lineIndex++;
+    }
+
+    function bindCalc(row) {
+
+        const qty =
+            row.querySelector('.qty');
+
+        const price =
+            row.querySelector('.price');
+
+        const total =
+            row.querySelector('.total');
+
+        function calc() {
+
+            const q =
+                parseFloat(qty.value || 0);
+
+            const p =
+                parseFloat(price.value || 0);
+
+            total.value =
+                (q * p).toFixed(2);
+
+            recalcInvoiceTotal();
+        }
+
+        qty.addEventListener('input', calc);
+        price.addEventListener('input', calc);
+
+        calc();
+    }
+
+    function removeRow(btn) {
+
+        btn.closest('tr').remove();
+
+        recalcInvoiceTotal();
+    }
+
+    function recalcInvoiceTotal() {
+
+        let sum = 0;
+
+        document
+            .querySelectorAll('.total')
+            .forEach(x => {
+
+                sum += parseFloat(x.value || 0);
+            });
+
+        document.getElementById('invoiceTotal').innerText =
+            sum.toFixed(2);
+    }
+
+    document
+        .getElementById('addLine')
+        .addEventListener('click', createRow);
+
+    document
+        .querySelectorAll('#linesTable tbody tr')
+        .forEach(bindCalc);
+
+    if (lineIndex === 0)
+    {
+        createRow();
+    }
+
+    recalcInvoiceTotal();
+
 </script>
+
+}

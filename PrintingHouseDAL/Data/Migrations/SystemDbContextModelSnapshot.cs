@@ -155,6 +155,9 @@ namespace PrintingHouseDAL.Data.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("WorkOrderId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("InvoiceNumber")
@@ -164,10 +167,12 @@ namespace PrintingHouseDAL.Data.Migrations
 
                     b.HasIndex("SupplierId");
 
+                    b.HasIndex("WorkOrderId");
+
                     b.ToTable("PurchaseInvoices");
                 });
 
-            modelBuilder.Entity("PrintingHouseDAL.Entity.PurchaseInvoiceLine", b =>
+            modelBuilder.Entity("PrintingHouseDAL.Entity.PurchaseInvoiceItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -181,46 +186,26 @@ namespace PrintingHouseDAL.Data.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<decimal?>("GSM")
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<decimal?>("Height")
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<decimal>("LineTotal")
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<string>("PaperType")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int>("PurchaseInvoiceId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("Quantity")
-                        .HasColumnType("decimal(18,4)");
+                        .HasColumnType("decimal(18,2)");
 
-                    b.Property<int?>("ServiceTypeId")
-                        .HasColumnType("int");
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("UnitPrice")
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<int?>("UnitsCount")
-                        .HasColumnType("int");
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
-
-                    b.Property<decimal?>("Width")
-                        .HasColumnType("decimal(18,4)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("PurchaseInvoiceId");
 
-                    b.HasIndex("ServiceTypeId");
-
-                    b.ToTable("PurchaseInvoiceLines");
+                    b.ToTable("PurchaseInvoiceItems");
                 });
 
             modelBuilder.Entity("PrintingHouseDAL.Entity.ResponsiblePersonEntity", b =>
@@ -286,6 +271,102 @@ namespace PrintingHouseDAL.Data.Migrations
                     b.ToTable("ServiceTypes");
                 });
 
+            modelBuilder.Entity("PrintingHouseDAL.Entity.Stock.StockItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Category")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("GSM")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Height")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("Width")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StockItems");
+                });
+
+            modelBuilder.Entity("PrintingHouseDAL.Entity.Stock.StockTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("QuantityIn")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("QuantityOut")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ReferenceNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("TransactionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("WorkOrderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("WorkOrderId");
+
+                    b.ToTable("StockTransactions");
+                });
+
             modelBuilder.Entity("PrintingHouseDAL.Entity.Vendor", b =>
                 {
                     b.Property<int>("Id")
@@ -341,6 +422,58 @@ namespace PrintingHouseDAL.Data.Migrations
                     b.HasIndex("VendorId");
 
                     b.ToTable("VendorPhones");
+                });
+
+            modelBuilder.Entity("PrintingHouseDAL.Entity.WorkOrder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("WorkOrderDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("WorkOrderNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.ToTable("WorkOrders");
                 });
 
             modelBuilder.Entity("PrintingHouseDAL.Entity.Client", b =>
@@ -399,27 +532,26 @@ namespace PrintingHouseDAL.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("PrintingHouseDAL.Entity.WorkOrder", "WorkOrder")
+                        .WithMany("PurchaseInvoices")
+                        .HasForeignKey("WorkOrderId");
+
                     b.Navigation("InvoiceType");
 
                     b.Navigation("Supplier");
+
+                    b.Navigation("WorkOrder");
                 });
 
-            modelBuilder.Entity("PrintingHouseDAL.Entity.PurchaseInvoiceLine", b =>
+            modelBuilder.Entity("PrintingHouseDAL.Entity.PurchaseInvoiceItem", b =>
                 {
                     b.HasOne("PrintingHouseDAL.Entity.PurchaseInvoice", "PurchaseInvoice")
-                        .WithMany("Lines")
+                        .WithMany("Items")
                         .HasForeignKey("PurchaseInvoiceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("PrintingHouseDAL.Entity.ServiceType", "ServiceType")
-                        .WithMany()
-                        .HasForeignKey("ServiceTypeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.Navigation("PurchaseInvoice");
-
-                    b.Navigation("ServiceType");
                 });
 
             modelBuilder.Entity("PrintingHouseDAL.Entity.ResponsiblePersonEntity", b =>
@@ -431,6 +563,23 @@ namespace PrintingHouseDAL.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Vendor");
+                });
+
+            modelBuilder.Entity("PrintingHouseDAL.Entity.Stock.StockTransaction", b =>
+                {
+                    b.HasOne("PrintingHouseDAL.Entity.Stock.StockItem", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PrintingHouseDAL.Entity.WorkOrder", "WorkOrder")
+                        .WithMany("StockTransactions")
+                        .HasForeignKey("WorkOrderId");
+
+                    b.Navigation("Item");
+
+                    b.Navigation("WorkOrder");
                 });
 
             modelBuilder.Entity("PrintingHouseDAL.Entity.Vendor", b =>
@@ -471,6 +620,17 @@ namespace PrintingHouseDAL.Data.Migrations
                     b.Navigation("Vendor");
                 });
 
+            modelBuilder.Entity("PrintingHouseDAL.Entity.WorkOrder", b =>
+                {
+                    b.HasOne("PrintingHouseDAL.Entity.Client", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
             modelBuilder.Entity("PrintingHouseDAL.Entity.Client", b =>
                 {
                     b.Navigation("ClientPhoneNumbers");
@@ -478,12 +638,19 @@ namespace PrintingHouseDAL.Data.Migrations
 
             modelBuilder.Entity("PrintingHouseDAL.Entity.PurchaseInvoice", b =>
                 {
-                    b.Navigation("Lines");
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("PrintingHouseDAL.Entity.Vendor", b =>
                 {
                     b.Navigation("ResponsiblePersons");
+                });
+
+            modelBuilder.Entity("PrintingHouseDAL.Entity.WorkOrder", b =>
+                {
+                    b.Navigation("PurchaseInvoices");
+
+                    b.Navigation("StockTransactions");
                 });
 #pragma warning restore 612, 618
         }

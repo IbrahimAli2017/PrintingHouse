@@ -23,13 +23,13 @@
 		<tr><th>Description</th><th>Qty</th><th>Unit</th><th>Total</th></tr>
 	</thead>
 	<tbody>
-	@foreach(var l in Model.Lines)
+	@foreach(var l in Model.Items)
 	{
 		<tr>
 			<td>@l.Description</td>
 			<td>@l.Quantity</td>
 			<td>@l.UnitPrice</td>
-			<td>@l.LineTotal</td>
+			<td>@l.Total</td>
 		</tr>
 	}
 	</tbody>

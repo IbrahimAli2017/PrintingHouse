@@ -1,0 +1,481 @@
+@model PrintingHouseBLL.ViewModels.WorkOrderDetailsViewModel
+
+@{
+    ViewData["Title"] = "تفاصيل أمر التشغيل";
+
+    var totalCost =
+        Model.TotalPurchaseInvoices +
+        Model.TotalMaterialCost;
+
+    var costPerUnit =
+        Model.WorkOrder.Quantity > 0
+        ? totalCost / Model.WorkOrder.Quantity
+        : 0;
+}
+
+<style>
+
+    .page-card {
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    }
+
+    .page-card .card-header {
+        background: white;
+        border-bottom: 1px solid #eee;
+        font-weight: 600;
+    }
+
+    .stat-card {
+        border-radius: 14px;
+        border: 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+
+    .stat-card h2 {
+        margin: 0;
+        font-weight: bold;
+    }
+
+</style>
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="mb-1">
+                @Model.WorkOrder.WorkOrderNumber
+            </h2>
+
+            <p class="text-muted mb-0">
+                تفاصيل أمر التشغيل
+            </p>
+        </div>
+
+        <div>
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.WorkOrder.Id"
+               class="btn btn-primary">
+
+                <i class="ti ti-edit"></i>
+                تعديل
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                رجوع
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Work Order Info -->
+
+    <div class="card page-card mb-4">
+
+        <div class="card-header">
+            بيانات أمر التشغيل
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-3 mb-3">
+                    <label class="text-muted">
+                        رقم أمر التشغيل
+                    </label>
+
+                    <div class="fw-bold">
+                        @Model.WorkOrder.WorkOrderNumber
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="text-muted">
+                        العميل
+                    </label>
+
+                    <div class="fw-bold">
+                        @Model.WorkOrder.CustomerName
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="text-muted">
+                        التاريخ
+                    </label>
+
+                    <div class="fw-bold">
+                        @Model.WorkOrder.WorkOrderDate.ToShortDateString()
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="text-muted">
+                        موعد التسليم
+                    </label>
+
+                    <div class="fw-bold">
+                        @(Model.WorkOrder.DueDate?.ToShortDateString() ?? "-")
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="text-muted">
+                        العنوان
+                    </label>
+
+                    <div class="fw-bold">
+                        @Model.WorkOrder.Title
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="text-muted">
+                        الكمية
+                    </label>
+
+                    <div class="fw-bold">
+                        @Model.WorkOrder.Quantity
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="text-muted">
+                        الحالة
+                    </label>
+
+                    <div>
+                        <span class="badge bg-success">
+                            @Model.WorkOrder.Status
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="text-muted">
+                        الوصف
+                    </label>
+
+                    <div class="border rounded p-3 bg-light">
+                        @(string.IsNullOrWhiteSpace(Model.WorkOrder.Description)
+                            ? "-"
+                            : Model.WorkOrder.Description)
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="text-muted">
+                        ملاحظات
+                    </label>
+
+                    <div class="border rounded p-3 bg-light">
+                        @(string.IsNullOrWhiteSpace(Model.WorkOrder.Notes)
+                            ? "-"
+                            : Model.WorkOrder.Notes)
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Cost Dashboard -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+
+            <div class="card stat-card">
+                <div class="card-body text-center">
+
+                    <small class="text-muted">
+                        المشتريات
+                    </small>
+
+                    <h2 class="text-primary">
+                        @Model.TotalPurchaseInvoices.ToString("N2")
+                    </h2>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card stat-card">
+                <div class="card-body text-center">
+
+                    <small class="text-muted">
+                        تكلفة الخامات
+                    </small>
+
+                    <h2 class="text-success">
+                        @Model.TotalMaterialCost.ToString("N2")
+                    </h2>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card stat-card">
+                <div class="card-body text-center">
+
+                    <small class="text-muted">
+                        إجمالي التكلفة
+                    </small>
+
+                    <h2 class="text-danger">
+                        @totalCost.ToString("N2")
+                    </h2>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card stat-card">
+                <div class="card-body text-center">
+
+                    <small class="text-muted">
+                        تكلفة الوحدة
+                    </small>
+
+                    <h2 class="text-dark">
+                        @costPerUnit.ToString("N3")
+                    </h2>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Cost Breakdown -->
+
+    <div class="card page-card mb-4">
+
+        <div class="card-header">
+            ملخص التكاليف
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-bordered">
+
+                <tbody>
+
+                    <tr>
+                        <td>تكلفة المشتريات</td>
+                        <td class="text-end">
+                            @Model.TotalPurchaseInvoices.ToString("N2")
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>تكلفة الخامات</td>
+                        <td class="text-end">
+                            @Model.TotalMaterialCost.ToString("N2")
+                        </td>
+                    </tr>
+
+                    <tr class="table-primary fw-bold">
+
+                        <td>
+                            إجمالي التكلفة
+                        </td>
+
+                        <td class="text-end">
+                            @totalCost.ToString("N2")
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- Purchase Invoices -->
+
+    <div class="card page-card mb-4">
+
+        <div class="card-header">
+            فواتير الشراء المرتبطة
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.PurchaseInvoices.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>رقم الفاتورة</th>
+                                <th>التاريخ</th>
+                                <th>الإجمالي</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @{
+                                int i = 1;
+                            }
+
+                            @foreach (var invoice in Model.PurchaseInvoices)
+                            {
+                                <tr>
+
+                                    <td>@i</td>
+
+                                    <td>@invoice.InvoiceNumber</td>
+
+                                    <td>
+                                        @invoice.InvoiceDate.ToShortDateString()
+                                    </td>
+
+                                    <td>
+                                        @invoice.TotalAmount.ToString("N2")
+                                    </td>
+
+                                </tr>
+
+                                i++;
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-center text-muted py-4">
+                    لا توجد فواتير مرتبطة
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- Stock Transactions -->
+
+    <div class="card page-card">
+
+        <div class="card-header">
+            حركات المخزون
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.StockTransactions.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead>
+
+                            <tr>
+                                <th>#</th>
+                                <th>التاريخ</th>
+                                <th>الصنف</th>
+                                <th>النوع</th>
+                                <th>الكمية</th>
+                                <th>التكلفة</th>
+                                <th>الإجمالي</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @{
+                                int c = 1;
+                            }
+
+                            @foreach (var item in Model.StockTransactions)
+                            {
+                                var qty =
+                                    item.QuantityIn > 0
+                                    ? item.QuantityIn
+                                    : item.QuantityOut;
+
+                                <tr>
+
+                                    <td>@c</td>
+
+                                    <td>
+                                        @item.TransactionDate.ToShortDateString()
+                                    </td>
+
+                                    <td>
+                                        @item.ItemName
+                                    </td>
+
+                                    <td>
+                                        @item.Type
+                                    </td>
+
+                                    <td>
+                                        @qty
+                                    </td>
+
+                                    <td>
+                                        @item.UnitCost.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @((qty * item.UnitCost).ToString("N2"))
+                                    </td>
+
+                                </tr>
+
+                                c++;
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-center text-muted py-4">
+                    لا توجد حركات مخزون مرتبطة
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

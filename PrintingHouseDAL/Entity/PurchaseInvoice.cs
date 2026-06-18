@@ -8,6 +8,7 @@ namespace PrintingHouseDAL.Entity
 {
     public class PurchaseInvoice : BaseEntity
     {
+
         public string InvoiceNumber { get; set; } = string.Empty;
 
         public int SupplierId { get; set; }
@@ -22,6 +23,9 @@ namespace PrintingHouseDAL.Entity
 
         public string? Notes { get; set; }
 
-        public ICollection<PurchaseInvoiceLine> Lines { get; set; }
+        public ICollection<PurchaseInvoiceItem> Items { get; set; }
+        public int? WorkOrderId { get; set; }
+
+        public WorkOrder? WorkOrder { get; set; }
     }
 }

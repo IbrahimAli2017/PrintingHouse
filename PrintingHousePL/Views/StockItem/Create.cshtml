@@ -1,0 +1,217 @@
+@model PrintingHouseBLL.ViewModels.Stock.CreateStockItemViewModel
+@using PrintingHouseDAL.Enum
+@{
+    ViewData["Title"] = "إضافة صنف";
+
+    var isEdit = ViewBag.IsEdit == true;
+    var actionName = isEdit ? "Edit" : "Create";
+}
+
+<style>
+    body {
+        background-color: #f5f7fb;
+    }
+
+    .header-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: #eef4ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .page-card {
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    }
+
+    .page-card .card-header {
+        background: white;
+        border-bottom: 1px solid #eee;
+        font-weight: 600;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 10px;
+    }
+
+    .btn {
+        border-radius: 10px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+<form asp-action="@actionName" method="post">
+
+    @Html.AntiForgeryToken()
+
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All"
+             class="alert alert-danger mb-4">
+        </div>
+    }
+
+    <div class="card page-card mb-4">
+
+        <div class="card-header d-flex align-items-center gap-3 py-4">
+
+            <div class="header-icon">
+                <i class="ti ti-package fs-1"></i>
+            </div>
+
+            <div>
+                <h1 class="mb-1 fs-3">
+                    @(isEdit ? "تعديل صنف" : "إضافة صنف جديد")
+                </h1>
+
+                <p class="text-muted mb-0">
+                    @(isEdit
+                        ? "تعديل بيانات الصنف"
+                        : "إدخال بيانات الصنف بالمخزون")
+                </p>
+            </div>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <label asp-for="Code" class="form-label">
+                        كود الصنف
+                    </label>
+
+                    <input asp-for="Code"
+                           class="form-control" />
+
+                    <span asp-validation-for="Code"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-8">
+                    <label asp-for="Name" class="form-label">
+                        اسم الصنف
+                    </label>
+
+                    <input asp-for="Name"
+                           class="form-control" />
+
+                    <span asp-validation-for="Name"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Category"
+                           class="form-label">
+                        الفئة
+                    </label>
+
+                    <select asp-for="Category"
+                            class="form-select"
+                            asp-items="Html.GetEnumSelectList<ItemCategory>()">
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Unit"
+                           class="form-label">
+                        الوحدة
+                    </label>
+
+                    <input asp-for="Unit"
+                           class="form-control"
+                           placeholder="Sheet, Kg, Roll ..." />
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="GSM"
+                           class="form-label">
+                        GSM
+                    </label>
+
+                    <input asp-for="GSM"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Width"
+                           class="form-label">
+                        العرض
+                    </label>
+
+                    <input asp-for="Width"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Height"
+                           class="form-label">
+                        الطول
+                    </label>
+
+                    <input asp-for="Height"
+                           class="form-control" />
+                </div>
+
+               
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card page-card mb-4">
+
+        <div class="card-header">
+            ملاحظات
+        </div>
+
+        <div class="card-body">
+
+            <textarea asp-for="Notes"
+                      rows="4"
+                      class="form-control">
+            </textarea>
+
+        </div>
+
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            إلغاء
+        </a>
+
+        <button type="submit"
+                class="btn btn-primary px-4">
+
+            @(isEdit ? "حفظ التعديلات" : "حفظ الصنف")
+
+        </button>
+
+    </div>
+
+</form>
+
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

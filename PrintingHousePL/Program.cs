@@ -1,12 +1,13 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using PrintingHouseBLL;
 using PrintingHouseBLL.Services;
+using PrintingHouseBLL.Services.Stock;
 using PrintingHouseDAL.Data.Context;
 using PrintingHouseDAL.Data.Repository;
 using PrintingHouseDAL.Data.UnitOfWork;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace PrintingHousePL
 {
@@ -29,6 +30,9 @@ namespace PrintingHousePL
             builder.Services.AddScoped<IClientRepository,ClientRepository>();
             builder.Services.AddScoped<IVendorRepository,VendorRepository>();
             builder.Services.AddAutoMapper(X => X.AddProfile<MappingProfile>());
+            builder.Services.AddScoped<IWorkorderService, WorkorderService>();
+            builder.Services.AddScoped<IStockItemService, StockItemService>();
+            builder.Services.AddScoped<IStockTransactionService,StockTransactionService>();
 
             var app = builder.Build();
 

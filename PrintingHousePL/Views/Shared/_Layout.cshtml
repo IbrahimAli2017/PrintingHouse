@@ -8,11 +8,27 @@
 	<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
 	<link rel="stylesheet" href="~/css/style.css"/>
+		
 </head>
 <body>
 	@{
-		var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
-		var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+	var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+	var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+	var stockMenuOpen =
+	currentController == "StockItem" ||
+	currentController == "StockTransaction";
+
+	var stockItemClass =
+	currentController == "StockItem"
+	? "nav-link nav-item-link active"
+	: "nav-link nav-item-link";
+
+	var stockTransactionClass =
+	currentController == "StockTransaction"
+	? "nav-link nav-item-link active"
+	: "nav-link nav-item-link";
+
+	var stockMenuClass = stockMenuOpen ? "show" : "";
 	}
 	<div class="sidebar">
 
@@ -41,16 +57,50 @@
 			الموردون
 		</a>
 
-			<a class="nav-link nav-item-link" href="#">
-				<i class="ti ti-file-text"></i>
-				الأصناف الورقية
+			<a class="nav-link nav-item-link @(currentController == "Workorder" ? "active" : "")" asp-controller="Workorder" asp-action="Index">
+				<i class="ti ti-users"></i>
+				اوامر العمل
 			</a>
+			<div class="nav-group">
 
-			<a class="nav-link nav-item-link" href="#">
-				<i class="ti ti-receipt"></i>
-				فاتورة شراء ورقية
-			</a>
+				<a class="nav-link nav-item-link d-flex justify-content-between align-items-center"
+				   data-bs-toggle="collapse"
+				   href="#stockMenu"
+				   role="button">
 
+					<span>
+						<i class="ti ti-package"></i>
+						المخازن
+					</span>
+
+					<i class="ti ti-chevron-down"></i>
+				</a>
+
+				<div class="collapse @stockMenuClass" id="stockMenu">
+
+					<a class="@stockItemClass"
+					   asp-controller="StockItem"
+					   asp-action="Index"
+					   style="padding-right:40px;">
+
+						<i class="ti ti-box"></i>
+						الأصناف
+
+					</a>
+
+					<a class="@stockTransactionClass"
+					   asp-controller="StockTransaction"
+					   asp-action="Index"
+					   style="padding-right:40px;">
+
+						<i class="ti ti-arrows-transfer-up"></i>
+						حركات المخزون
+
+					</a>
+
+				</div>
+
+			</div>
 			<a class="nav-link nav-item-link @(currentController == "PurchaseInvoice" ? "active" : "")" asp-controller="PurchaseInvoice" asp-action="Index">
 				<i class="ti ti-receipt"></i>
 				فواتير الشراء

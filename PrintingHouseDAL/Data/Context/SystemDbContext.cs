@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PrintingHouseDAL.Entity;
+using PrintingHouseDAL.Entity.Stock;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,6 +30,10 @@ namespace PrintingHouseDAL.Data.Context
 		public DbSet<InvoiceType> InvoiceTypes { get; set; }
 		public DbSet<ServiceType> ServiceTypes { get; set; }
 		public DbSet<PurchaseInvoice> PurchaseInvoices { get; set; }
-		public DbSet<PurchaseInvoiceLine> PurchaseInvoiceLines { get; set; }
-	}
+		public DbSet<PurchaseInvoiceItem> PurchaseInvoiceItems { get; set; }
+		public DbSet<WorkOrder> WorkOrders { get; set; }
+        public DbSet<StockItem> StockItems { get; set; }
+
+        public DbSet<StockTransaction> StockTransactions { get; set; }
+    }
 }

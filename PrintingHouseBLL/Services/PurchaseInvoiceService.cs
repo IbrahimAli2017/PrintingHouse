@@ -23,8 +23,46 @@ namespace PrintingHouseBLL.Services
         {
             try
             {
-                var list = _uow.GetRepository<PurchaseInvoice>().GetAll().ToList();
-                return list.Select(MapToVm);
+                var repo = _uow.GetRepository<PurchaseInvoice>();
+                var list = repo.GetAll().ToList();
+
+                // load vendors for mapping to avoid N+1 queries
+                var vendorRepo = _uow.GetRepository<PrintingHouseDAL.Entity.Vendor>();
+                var vendorIds = list.Select(x => x.SupplierId).Distinct().ToList();
+                var vendors = vendorRepo.GetAll(v => vendorIds.Contains(v.Id)).ToDictionary(v => v.Id, v => v);
+                
+                var workorderRepo = _uow.GetRepository<PrintingHouseDAL.Entity.WorkOrder>();
+                var workorderIds = list.Select(x => x.WorkOrderId).Distinct().ToList();
+                var workorders = workorderRepo.GetAll(v => workorderIds.Contains(v.Id)).ToDictionary(v => v.Id, v => v);
+
+                var invoiceTypeRepo = _uow.GetRepository<PrintingHouseDAL.Entity.InvoiceType>();
+                var invoiceTypeIds = list.Select(x => x.InvoiceTypeId).Distinct().ToList();
+                var invoiceTypes = invoiceTypeRepo.GetAll(v => invoiceTypeIds.Contains(v.Id)).ToDictionary(v => v.Id, v => v);
+
+                foreach (var ent in list)
+                {
+                    if (invoiceTypes.TryGetValue(ent.InvoiceTypeId, out var x)) ent.InvoiceType = x;
+                    if (vendors.TryGetValue(ent.SupplierId, out var v)) ent.Supplier = v;
+                    if (ent.WorkOrderId.HasValue &&
+        workorders.TryGetValue(ent.WorkOrderId.Value, out var a))
+                    {
+                        ent.WorkOrder = a;
+                    }
+                    
+                }
+                foreach (var ent in list)
+                {
+                    if (vendors.TryGetValue(ent.SupplierId, out var v)) ent.Supplier = v;
+                }
+
+                foreach (var ent in list)
+                {
+                    if (invoiceTypes.TryGetValue(ent.InvoiceTypeId, out var x)) ent.InvoiceType = x;
+                }
+                var newList = list.Select(MapToVm);
+
+
+                return newList;
             }
             catch (Exception ex)
             {
@@ -37,8 +75,21 @@ namespace PrintingHouseBLL.Services
         {
             try
             {
-                var ent = _uow.GetRepository<PurchaseInvoice>().GetById(id);
+                var repo = _uow.GetRepository<PurchaseInvoice>();
+                var ent = repo.GetById(id);
                 if (ent is null) return null;
+
+                // ensure supplier is loaded
+                var vendor = _uow.GetRepository<PrintingHouseDAL.Entity.Vendor>().GetById(ent.SupplierId);
+                if (vendor is not null) ent.Supplier = vendor;
+                var invoiceType = _uow.GetRepository<PrintingHouseDAL.Entity.InvoiceType>().GetById(ent.InvoiceTypeId);
+                if (invoiceType is not null) ent.InvoiceType = invoiceType;
+
+                // load lines explicitly (GenericRepository.GetById doesn't include navigation collections)
+                var lineRepo = _uow.GetRepository<PurchaseInvoiceItem>();
+                var lines = lineRepo.GetAll(l => l.PurchaseInvoiceId == id).ToList();
+                ent.Items = lines;
+
                 return MapToVm(ent);
             }
             catch (Exception ex)
@@ -50,6 +101,9 @@ namespace PrintingHouseBLL.Services
 
         public void Create(CreatePurchaseInvoiceViewModel vm)
         {
+            _logger.LogInformation(
+    "Creating Invoice: Number={Number},",
+    vm.WorkOrderId);
             var ent = new PurchaseInvoice
             {
                 InvoiceNumber = vm.InvoiceNumber,
@@ -57,24 +111,42 @@ namespace PrintingHouseBLL.Services
                 InvoiceDate = vm.InvoiceDate,
                 InvoiceTypeId = vm.InvoiceTypeId,
                 Notes = vm.Notes,
-                TotalAmount = vm.Lines.Sum(x => x.Quantity * x.UnitPrice),
-                Lines = vm.Lines.Select(l => new PurchaseInvoiceLine
+                WorkOrderId = vm.WorkOrderId,
+                TotalAmount = vm.Items.Sum(x => x.Quantity * x.UnitPrice),
+                Items = vm.Items.Select(l => new PurchaseInvoiceItem
                 {
                     Description = l.Description,
                     Quantity = l.Quantity,
                     UnitPrice = l.UnitPrice,
-                    LineTotal = l.Quantity * l.UnitPrice,
-                    ServiceTypeId = l.ServiceTypeId,
-                    PaperType = l.PaperType,
-                    Width = l.Width,
-                    Height = l.Height,
-                    GSM = l.GSM,
-                    UnitsCount = l.UnitsCount
+                    Total = l.Quantity * l.UnitPrice,
                 }).ToList()
             };
 
-            _uow.GetRepository<PurchaseInvoice>().Add(ent);
-            _uow.Complete();
+            // If no invoice number supplied, generate one based on max existing Id (best-effort, not gap-free under concurrency)
+            if (string.IsNullOrWhiteSpace(ent.InvoiceNumber))
+            {
+                var repo = _uow.GetRepository<PurchaseInvoice>();
+                var maxId = 0;
+                try
+                {
+                    var all = repo.GetAll();
+                    if (all != null && all.Any()) maxId = all.Max(x => x.Id);
+                }
+                catch
+                {
+                    // ignore read errors and leave maxId = 0
+                }
+
+                var nextId = maxId + 1;
+                ent.InvoiceNumber = $"PI-{nextId:0000}";
+                repo.Add(ent);
+                _uow.Complete();
+            }
+            else
+            {
+                _uow.GetRepository<PurchaseInvoice>().Add(ent);
+                _uow.Complete();
+            }
         }
 
         public void Update(int id, CreatePurchaseInvoiceViewModel vm)
@@ -82,33 +154,33 @@ namespace PrintingHouseBLL.Services
             var ent = _uow.GetRepository<PurchaseInvoice>().GetById(id);
             if (ent is null) return;
 
-            ent.InvoiceNumber = vm.InvoiceNumber;
+            // preserve existing invoice number when vm does not contain it (Create view hides this field)
+            if (!string.IsNullOrWhiteSpace(vm.InvoiceNumber))
+            {
+                ent.InvoiceNumber = vm.InvoiceNumber;
+            }
             ent.SupplierId = vm.SupplierId;
             ent.InvoiceDate = vm.InvoiceDate;
             ent.InvoiceTypeId = vm.InvoiceTypeId;
             ent.Notes = vm.Notes;
 
-            // naive approach: remove existing lines and add new ones
-            foreach (var l in ent.Lines.ToList())
+            // naive approach: remove existing lines (load from repository to avoid null navigation) and add new ones
+            var lineRepo = _uow.GetRepository<PurchaseInvoiceItem>();
+            var existingLines = lineRepo.GetAll(l => l.PurchaseInvoiceId == id).ToList();
+            foreach (var l in existingLines)
             {
-                _uow.GetRepository<PurchaseInvoiceLine>().Delete(l);
+                lineRepo.Delete(l);
             }
 
-            ent.Lines = vm.Lines.Select(l => new PurchaseInvoiceLine
+            ent.Items = vm.Items.Select(l => new PurchaseInvoiceItem
             {
                 Description = l.Description,
                 Quantity = l.Quantity,
                 UnitPrice = l.UnitPrice,
-                LineTotal = l.Quantity * l.UnitPrice,
-                ServiceTypeId = l.ServiceTypeId,
-                PaperType = l.PaperType,
-                Width = l.Width,
-                Height = l.Height,
-                GSM = l.GSM,
-                UnitsCount = l.UnitsCount
+                Total = l.Quantity * l.UnitPrice,
             }).ToList();
 
-            ent.TotalAmount = ent.Lines.Sum(x => x.LineTotal);
+            ent.TotalAmount = ent.Items.Sum(x => x.Total);
 
             _uow.GetRepository<PurchaseInvoice>().Update(ent);
             _uow.Complete();
@@ -128,25 +200,23 @@ namespace PrintingHouseBLL.Services
             {
                 Id = ent.Id,
                 InvoiceNumber = ent.InvoiceNumber,
+                SupplierName = ent.Supplier?.Name ?? string.Empty,
+                InvoiceTypeName = ent.InvoiceType?.Name??string.Empty,
                 InvoiceDate = ent.InvoiceDate,
                 SupplierId = ent.SupplierId,
                 InvoiceTypeId = ent.InvoiceTypeId,
                 TotalAmount = ent.TotalAmount,
                 Notes = ent.Notes,
-                Lines = ent.Lines?.Select(l => new PurchaseInvoiceLineViewModel
+                WorkOrderId = ent.WorkOrderId,
+                WorkOrderNumber = ent.WorkOrder != null? ent.WorkOrder.WorkOrderNumber: null,
+                Items = ent.Items?.Select(l => new PurchaseInvoiceItemViewModel
                 {
                     Id = l.Id,
                     Description = l.Description,
                     Quantity = l.Quantity,
                     UnitPrice = l.UnitPrice,
-                    LineTotal = l.LineTotal,
-                    ServiceTypeId = l.ServiceTypeId,
-                    PaperType = l.PaperType,
-                    Width = l.Width,
-                    Height = l.Height,
-                    GSM = l.GSM,
-                    UnitsCount = l.UnitsCount
-                }).ToList() ?? new List<PurchaseInvoiceLineViewModel>()
+                    Total = l.Total,
+                }).ToList() ?? new List<PurchaseInvoiceItemViewModel>()
             };
         }
     }

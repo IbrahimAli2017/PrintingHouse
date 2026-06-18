@@ -401,4 +401,17 @@ body {
         display: none;
     }
     /* Add toggle logic later if needed */
+    .sub-item {
+    padding-right: 40px !important;
+    font-size: 14px;
+    opacity: .9;
+    }
+
+    .sub-item i {
+        margin-left: 8px;
+    }
+
+    .nav-group .collapse {
+        transition: all .25s ease;
+    }
 }

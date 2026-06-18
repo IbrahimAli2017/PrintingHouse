@@ -15,7 +15,7 @@ namespace PrintingHouseDAL.Data.Configurations
             builder.HasOne(x => x.Supplier).WithMany().HasForeignKey(x => x.SupplierId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(x => x.InvoiceType).WithMany().HasForeignKey(x => x.InvoiceTypeId).OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasMany(x => x.Lines).WithOne(x => x.PurchaseInvoice).HasForeignKey(x => x.PurchaseInvoiceId).OnDelete(DeleteBehavior.Cascade);
+            builder.HasMany(x => x.Items).WithOne(x => x.PurchaseInvoice).HasForeignKey(x => x.PurchaseInvoiceId).OnDelete(DeleteBehavior.Cascade);
 
             builder.Property(x => x.TotalAmount).HasColumnType("decimal(18,4)");
         }
