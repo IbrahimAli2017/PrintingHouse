@@ -1,0 +1,294 @@
+@model PrintingHouseBLL.ViewModels.SalesInvoiceDetailsViewModel
+
+@{
+    ViewData["Title"] = "تفاصيل فاتورة البيع";
+}
+
+<style>
+    body {
+        background-color: #f5f7fb;
+    }
+
+    .page-card {
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    }
+
+    .page-card .card-header {
+        background: white;
+        border-bottom: 1px solid #eee;
+        font-weight: 600;
+    }
+
+    .header-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: #eef4ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .info-label {
+        color: #6b7280;
+        font-size: .9rem;
+    }
+
+    .info-value {
+        font-weight: 600;
+        margin-top: 4px;
+    }
+
+    .summary-box {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 20px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <div class="card page-card mb-4">
+
+        <div class="card-header d-flex align-items-center gap-3 py-4">
+
+            <div class="header-icon">
+                <i class="ti ti-file-invoice fs-1"></i>
+            </div>
+
+            <div>
+                <h2 class="mb-1">
+                    فاتورة بيع رقم @Model.InvoiceNumber
+                </h2>
+
+                <p class="text-muted mb-0">
+                    تفاصيل فاتورة البيع
+                </p>
+            </div>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <div class="col-md-3">
+                    <div class="info-label">
+                        رقم الفاتورة
+                    </div>
+
+                    <div class="info-value">
+                        @Model.InvoiceNumber
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="info-label">
+                        تاريخ الفاتورة
+                    </div>
+
+                    <div class="info-value">
+                        @Model.InvoiceDate.ToString("dd/MM/yyyy")
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="info-label">
+                        العميل
+                    </div>
+
+                    <div class="info-value">
+                        @Model.CustomerName
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="info-label">
+                        إجمالي الفاتورة
+                    </div>
+
+                    <div class="info-value text-success">
+                        @Model.TotalAmount.ToString("N2")
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card page-card mb-4">
+
+        <div class="card-header">
+            بنود الفاتورة
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.Items.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead>
+
+                            <tr>
+                                <th>#</th>
+                                <th>أمر التشغيل</th>
+                                <th>الوصف</th>
+                                <th>الكمية</th>
+                                <th>سعر الوحدة</th>
+                                <th>الإجمالي</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @{
+                                int count = 1;
+                            }
+
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @count
+                                    </td>
+
+                                    <td>
+
+                                        @if (!string.IsNullOrEmpty(item.WorkOrderNumber))
+                                        {
+                                            <span class="badge bg-primary">
+                                                @item.WorkOrderNumber
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-dark">
+                                                غير مرتبط
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+                                        @item.Description
+                                    </td>
+
+                                    <td>
+                                        @item.Quantity.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @item.UnitPrice.ToString("N2")
+                                    </td>
+
+                                    <td class="fw-bold">
+                                        @item.Total.ToString("N2")
+                                    </td>
+
+                                </tr>
+
+                                count++;
+                            }
+
+                        </tbody>
+
+                        <tfoot>
+
+                            <tr>
+
+                                <th colspan="5"
+                                    class="text-end">
+
+                                    إجمالي الفاتورة
+
+                                </th>
+
+                                <th class="text-success">
+
+                                    @Model.TotalAmount.ToString("N2")
+
+                                </th>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+
+                    <i class="ti ti-file-off fs-1 text-muted"></i>
+
+                    <h5 class="mt-3 text-muted">
+                        لا توجد بنود بالفاتورة
+                    </h5>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <div class="card page-card mb-4">
+
+        <div class="card-header">
+            الملاحظات
+        </div>
+
+        <div class="card-body">
+
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <div class="summary-box">
+
+                    @Model.Notes
+
+                </div>
+            }
+            else
+            {
+                <span class="text-muted">
+                    لا توجد ملاحظات
+                </span>
+            }
+
+        </div>
+
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-primary">
+
+            <i class="ti ti-edit"></i>
+            تعديل
+
+        </a>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            رجوع
+
+        </a>
+
+    </div>
+
+</div>

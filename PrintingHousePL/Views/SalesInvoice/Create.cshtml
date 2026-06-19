@@ -1,0 +1,394 @@
+@model PrintingHouseBLL.ViewModels.CreateSalesInvoiceViewModel
+
+@{
+    ViewData["Title"] = "فاتورة بيع";
+
+    var isEdit = ViewBag.IsEdit == true;
+    var actionName = isEdit ? "Edit" : "Create";
+}
+
+<style>
+    body {
+        background-color: #f5f7fb;
+    }
+
+    .header-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: #eef4ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .page-card {
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    }
+
+    .page-card .card-header {
+        background: white;
+        border-bottom: 1px solid #eee;
+        font-weight: 600;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 10px;
+    }
+
+    .btn {
+        border-radius: 10px;
+    }
+
+    .table td,
+    .table th {
+        vertical-align: middle;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+<form asp-action="@actionName" method="post">
+
+    @Html.AntiForgeryToken()
+
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All"
+             class="alert alert-danger mb-4">
+        </div>
+    }
+
+    <div class="card page-card mb-4">
+
+        <div class="card-header d-flex align-items-center gap-3 py-4">
+
+            <div class="header-icon">
+                <i class="ti ti-file-invoice"></i>
+            </div>
+
+            <div>
+                <h1 class="mb-1 fs-3">
+                    @(isEdit ? "تعديل فاتورة بيع" : "إضافة فاتورة بيع")
+                </h1>
+
+                <p class="text-muted mb-0">
+                    بيانات فاتورة البيع
+                </p>
+            </div>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <label asp-for="InvoiceNumber"
+                           class="form-label">
+                        رقم الفاتورة
+                    </label>
+
+                    <input asp-for="InvoiceNumber"
+                           class="form-control" />
+
+                    <span asp-validation-for="InvoiceNumber"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="InvoiceDate"
+                           class="form-label">
+                        تاريخ الفاتورة
+                    </label>
+
+                    <input asp-for="InvoiceDate"
+                           type="date"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="CustomerId"
+                           class="form-label">
+                        العميل
+                    </label>
+
+                    <select asp-for="CustomerId"
+                            class="form-select"
+                            asp-items="ViewBag.Customers">
+                        <option value="">
+                            اختر العميل
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card page-card mb-4">
+
+        <div class="card-header d-flex justify-content-between">
+
+            <span>بنود الفاتورة</span>
+
+            <button type="button"
+                    id="btnAddRow"
+                    class="btn btn-primary btn-sm">
+
+                <i class="ti ti-plus"></i>
+                إضافة بند
+
+            </button>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered"
+                       id="itemsTable">
+
+                    <thead>
+
+                        <tr>
+                            <th>أمر الشغل</th>
+                            <th>الوصف</th>
+                            <th width="120">الكمية</th>
+                            <th width="150">سعر الوحدة</th>
+                            <th width="150">الإجمالي</th>
+                            <th width="70"></th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="itemsBody">
+
+                        @if (Model.Items.Any())
+                        {
+                            for (int i = 0; i < Model.Items.Count; i++)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <select asp-for="Items[i].WorkOrderId"
+                                                class="form-select"
+                                                asp-items="ViewBag.WorkOrders">
+                                            <option value="">
+                                                اختر أمر شغل
+                                            </option>
+                                        </select>
+                                    </td>
+
+                                    <td>
+                                        <input asp-for="Items[i].Description"
+                                               class="form-control" />
+                                    </td>
+
+                                    <td>
+                                        <input asp-for="Items[i].Quantity"
+                                               class="form-control qty" />
+                                    </td>
+
+                                    <td>
+                                        <input asp-for="Items[i].UnitPrice"
+                                               class="form-control price" />
+                                    </td>
+
+                                    <td>
+                                        <input class="form-control total"
+                                               readonly />
+                                    </td>
+
+                                    <td>
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm remove-row">
+                                            ×
+                                        </button>
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card page-card mb-4">
+
+        <div class="card-header">
+            ملاحظات
+        </div>
+
+        <div class="card-body">
+
+            <textarea asp-for="Notes"
+                      rows="4"
+                      class="form-control">
+            </textarea>
+
+        </div>
+
+    </div>
+
+    <div class="card page-card mb-4">
+
+        <div class="card-body text-end">
+
+            <h4>
+                إجمالي الفاتورة :
+                <span id="grandTotal">0.00</span>
+            </h4>
+
+        </div>
+
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            إلغاء
+        </a>
+
+        <button type="submit"
+                class="btn btn-primary px-4">
+
+            @(isEdit ? "حفظ التعديلات" : "حفظ الفاتورة")
+
+        </button>
+
+    </div>
+
+</form>
+
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+
+<script>
+
+let rowIndex = @Model.Items.Count;
+
+$("#btnAddRow").click(function () {
+
+    let row = `
+<tr>
+
+<td>
+<select name="Items[${rowIndex}].WorkOrderId"
+        class="form-select">
+<option value="">اختر أمر شغل</option>
+@foreach(var wo in (IEnumerable<SelectListItem>)ViewBag.WorkOrders)
+{
+<text>
+<option value="@wo.Value">@wo.Text</option>
+</text>
+}
+</select>
+</td>
+
+<td>
+<input name="Items[${rowIndex}].Description"
+       class="form-control"/>
+</td>
+
+<td>
+<input name="Items[${rowIndex}].Quantity"
+       class="form-control qty"/>
+</td>
+
+<td>
+<input name="Items[${rowIndex}].UnitPrice"
+       class="form-control price"/>
+</td>
+
+<td>
+<input class="form-control total"
+       readonly/>
+</td>
+
+<td>
+<button type="button"
+        class="btn btn-danger btn-sm remove-row">
+×
+</button>
+</td>
+
+</tr>`;
+
+    $("#itemsBody").append(row);
+
+    rowIndex++;
+});
+
+$(document).on("click",
+".remove-row",
+function () {
+
+    $(this).closest("tr").remove();
+
+    calculateTotals();
+});
+
+$(document).on("keyup change",
+".qty,.price",
+function () {
+
+    calculateTotals();
+});
+
+function calculateTotals()
+{
+    let grand = 0;
+
+    $("#itemsBody tr").each(function () {
+
+        let qty =
+            parseFloat(
+                $(this).find(".qty").val()
+            ) || 0;
+
+        let price =
+            parseFloat(
+                $(this).find(".price").val()
+            ) || 0;
+
+        let total = qty * price;
+
+        $(this)
+            .find(".total")
+            .val(total.toFixed(2));
+
+        grand += total;
+    });
+
+    $("#grandTotal")
+        .text(grand.toFixed(2));
+}
+
+calculateTotals();
+
+</script>
+}

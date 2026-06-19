@@ -141,6 +141,8 @@ namespace PrintingHousePL.Controllers
                 TotalAmount = x.TotalAmount,
                 Notes = x.Notes
             }).ToList();
+            var salesItems = _uow.GetRepository<SalesInvoiceItem>().GetAll().Where(x => x.WorkOrderId == id).ToList();
+
 
             var transactionVm = stockTransactions
                 .Select(x => new StockTransactionViewModel
@@ -178,6 +180,19 @@ namespace PrintingHousePL.Controllers
 
                 return 0;
             });
+            var totalSales = salesItems.Sum(x =>x.Quantity * x.UnitPrice);
+            var totalCost =purchaseCost + materialCost;
+
+            var grossProfit =
+                totalSales - totalCost;
+
+            var margin =
+                totalSales == 0
+                    ? 0
+                    : grossProfit / totalSales * 100;
+
+            decimal totalDeliveriedAmount =
+                salesItems.Sum(x => x.Quantity);
 
             var vm = new WorkOrderDetailsViewModel
             {
@@ -189,7 +204,20 @@ namespace PrintingHousePL.Controllers
 
                 TotalPurchaseInvoices = purchaseCost,
 
-                TotalMaterialCost = materialCost
+                TotalMaterialCost = materialCost,
+                SalesInvoices = salesItems.Select(x => new SalesInvoiceItemViewModel
+                {
+                    Id = x.Id,
+                    Description = x.Description?? "",
+                    Quantity = x.Quantity,
+                    UnitPrice = x.UnitPrice,
+                    Total = x.Quantity * x.UnitPrice
+                }).ToList(),
+                totalDeliveredQuantity = (int)totalDeliveriedAmount,
+                TotalSales = totalSales,
+                GrossProfit = grossProfit,
+                MarginPercent = margin,
+
             };
 
             return View(vm);

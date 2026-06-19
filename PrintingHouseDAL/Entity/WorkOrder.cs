@@ -36,6 +36,8 @@ namespace PrintingHouseDAL.Entity
         = new List<PurchaseInvoice>();
         public ICollection<StockTransaction> StockTransactions { get; set; }
         = new List<StockTransaction>();
+        public ICollection<SalesInvoiceItem> SalesInvoiceItems { get; set; }
+        = new List<SalesInvoiceItem>();
 
 
     }

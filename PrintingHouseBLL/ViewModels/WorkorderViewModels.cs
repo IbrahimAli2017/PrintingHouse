@@ -73,5 +73,14 @@ namespace PrintingHouseBLL.ViewModels
         public decimal TotalPurchaseInvoices { get; set; }
 
         public decimal TotalMaterialCost { get; set; }
+        public decimal TotalSales { get; set; }
+
+        public decimal GrossProfit { get; set; }
+
+        public decimal MarginPercent { get; set; }
+
+        public List<SalesInvoiceItemViewModel> SalesInvoices { get; set; }
+            = new();
+        public int totalDeliveredQuantity { get; set; }
     }
 }

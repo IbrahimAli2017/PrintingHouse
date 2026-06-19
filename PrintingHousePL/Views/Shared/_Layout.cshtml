@@ -105,6 +105,10 @@
 				<i class="ti ti-receipt"></i>
 				فواتير الشراء
 			</a>
+			<a class="nav-link nav-item-link @(currentController == "SalesInvoice" ? "active" : "")" asp-controller="SalesInvoice" asp-action="Index">
+				<i class="ti ti-receipt"></i>
+				فواتير البيع
+			</a>
 
 			<a class="nav-link nav-item-link @(currentController == "InvoiceType" ? "active" : "")" asp-controller="InvoiceType" asp-action="Index">
 				<i class="ti ti-layout-list"></i>

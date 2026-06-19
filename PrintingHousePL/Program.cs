@@ -33,7 +33,7 @@ namespace PrintingHousePL
             builder.Services.AddScoped<IWorkorderService, WorkorderService>();
             builder.Services.AddScoped<IStockItemService, StockItemService>();
             builder.Services.AddScoped<IStockTransactionService,StockTransactionService>();
-
+            builder.Services.AddScoped<ISalesInvoiceService,SalesInvoiceService>();
             var app = builder.Build();
 
             // Note: automatic database migration is disabled to avoid PendingModelChanges errors at startup.
