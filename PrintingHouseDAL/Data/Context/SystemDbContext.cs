@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PrintingHouseDAL.Entity;
+using PrintingHouseDAL.Entity.Sales;
 using PrintingHouseDAL.Entity.Stock;
 using System;
 using System.Collections.Generic;
@@ -35,5 +36,6 @@ namespace PrintingHouseDAL.Data.Context
         public DbSet<StockItem> StockItems { get; set; }
 
         public DbSet<StockTransaction> StockTransactions { get; set; }
+        public DbSet<SalesPerson> SalesPersons { get; set; }
     }
 }

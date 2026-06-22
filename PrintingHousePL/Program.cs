@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PrintingHouseBLL;
 using PrintingHouseBLL.Services;
+using PrintingHouseBLL.Services.sales;
 using PrintingHouseBLL.Services.Stock;
 using PrintingHouseDAL.Data.Context;
 using PrintingHouseDAL.Data.Repository;
@@ -34,6 +35,7 @@ namespace PrintingHousePL
             builder.Services.AddScoped<IStockItemService, StockItemService>();
             builder.Services.AddScoped<IStockTransactionService,StockTransactionService>();
             builder.Services.AddScoped<ISalesInvoiceService,SalesInvoiceService>();
+            builder.Services.AddScoped<ISalesPersonService,SalesPersonService>();
             var app = builder.Build();
 
             // Note: automatic database migration is disabled to avoid PendingModelChanges errors at startup.

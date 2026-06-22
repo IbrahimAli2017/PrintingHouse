@@ -153,6 +153,26 @@
                 <span asp-validation-for="CustomerId"
                       class="text-danger"></span>
             </div>
+            <div class="col-md-6">
+
+                <label asp-for="SalesPersonId"
+                       class="form-label">
+
+                    مندوب المبيعات
+
+                </label>
+
+                <select asp-for="SalesPersonId"
+                        class="form-select"
+                        asp-items="ViewBag.SalesPersons">
+
+                    <option value="">
+                        -- اختر المندوب --
+                    </option>
+
+                </select>
+
+            </div>
 
             <div class="col-md-6">
                 <label asp-for="Title"

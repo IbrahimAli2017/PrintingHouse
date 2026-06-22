@@ -244,6 +244,41 @@ namespace PrintingHouseDAL.Data.Migrations
                     b.ToTable("ResponsiblePersons");
                 });
 
+            modelBuilder.Entity("PrintingHouseDAL.Entity.Sales.SalesPerson", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CommissionType")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("CommissionValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SalesPersons");
+                });
+
             modelBuilder.Entity("PrintingHouseDAL.Entity.SalesInvoice", b =>
                 {
                     b.Property<int>("Id")
@@ -528,6 +563,9 @@ namespace PrintingHouseDAL.Data.Migrations
                     b.Property<decimal>("Quantity")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("SalesPersonId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -548,6 +586,8 @@ namespace PrintingHouseDAL.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("SalesPersonId");
 
                     b.ToTable("WorkOrders");
                 });
@@ -732,7 +772,13 @@ namespace PrintingHouseDAL.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("PrintingHouseDAL.Entity.Sales.SalesPerson", "SalesPerson")
+                        .WithMany()
+                        .HasForeignKey("SalesPersonId");
+
                     b.Navigation("Customer");
+
+                    b.Navigation("SalesPerson");
                 });
 
             modelBuilder.Entity("PrintingHouseDAL.Entity.Client", b =>

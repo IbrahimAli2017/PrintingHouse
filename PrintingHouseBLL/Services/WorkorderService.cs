@@ -26,7 +26,7 @@ namespace PrintingHouseBLL.Services
                 var repo = _uow.GetRepository<WorkOrder>();
                 var list = repo.GetAll().ToList();
 
-                var clientsRepo = _uow.GetRepository<PrintingHouseDAL.Entity.Client>();
+                var clientsRepo = _uow.GetRepository<Client>();
                 var clientIds = list.Select(x => x.CustomerId).Distinct().ToList();
                 var clients = clientsRepo.GetAll(v => clientIds.Contains(v.Id)).ToDictionary(v => v.Id, v => v);
 
@@ -54,7 +54,7 @@ namespace PrintingHouseBLL.Services
                 if (ent is null) return null;
 
                 // ensure supplier is loaded
-                var client = _uow.GetRepository<PrintingHouseDAL.Entity.Client>().GetById(ent.CustomerId);
+                var client = _uow.GetRepository<Client>().GetById(ent.CustomerId);
                 if (client is not null) ent.Customer = client;
 
                 return MapToVm(ent);
@@ -79,6 +79,7 @@ namespace PrintingHouseBLL.Services
                 WorkOrderNumber = vm.WorkOrderNumber,
                 Notes = vm.Notes,
                 Status = vm.Status,
+                SalesPersonId = vm.SalesPersonId
             };
 
             // If no invoice number supplied, generate one based on max existing Id (best-effort, not gap-free under concurrency)
@@ -125,9 +126,12 @@ namespace PrintingHouseBLL.Services
             ent.CustomerId = vm.CustomerId;
             ent.WorkOrderDate = vm.WorkOrderDate;
             ent.Description = vm.Description;
+            ent.Status = vm.Status;
+            ent.SalesPersonId = vm.SalesPersonId;
             
 
-            
+
+
             _uow.GetRepository<WorkOrder>().Update(ent);
             _uow.Complete();
         }
@@ -155,6 +159,7 @@ namespace PrintingHouseBLL.Services
                 WorkOrderNumber= ent.WorkOrderNumber,
                 Notes = ent.Notes,
                 Status = ent.Status,
+                SalesPersonId = ent.SalesPersonId,
             };
         }
 

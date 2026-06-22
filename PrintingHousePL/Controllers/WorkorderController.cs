@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PrintingHouseBLL.Services;
+using PrintingHouseBLL.Services.sales;
 using PrintingHouseBLL.ViewModels;
+using PrintingHouseBLL.ViewModels.Common;
 using PrintingHouseBLL.ViewModels.Stock;
 using PrintingHouseDAL.Data.UnitOfWork;
 using PrintingHouseDAL.Entity;
+using PrintingHouseDAL.Entity.Sales;
 using PrintingHouseDAL.Entity.Stock;
 using PrintingHouseDAL.Enum;
 using System.Linq;
@@ -15,6 +18,7 @@ namespace PrintingHousePL.Controllers
     {
         private readonly IWorkorderService _service;
         private readonly IUnitOfWork _uow;
+        private readonly ISalesPersonService _salesPersonService;
 
         public WorkorderController(IWorkorderService service, IUnitOfWork uow)
         {
@@ -22,30 +26,66 @@ namespace PrintingHousePL.Controllers
             _uow = uow;
         }
 
-        public IActionResult Index(string? q)
+        public IActionResult Index(
+     string? q,
+     int? clientId,
+     WorkOrderStatus? status,
+     int page = 1)
         {
-            var list = _service.GetAll();
+            const int pageSize = 5;
+
+            var query = _service.GetAll().AsQueryable();
+
             if (!string.IsNullOrWhiteSpace(q))
             {
-                q = q.Trim().ToLower();
-
-                list = list.Where(x =>
-                    (!string.IsNullOrEmpty(x.WorkOrderNumber) &&
-                     x.WorkOrderNumber.ToLower().Contains(q))
-                    ||
-                    (!string.IsNullOrEmpty(x.CustomerName) &&
-                     x.CustomerName.ToLower().Contains(q))
-                    ||
-                    (!string.IsNullOrEmpty(x.Notes) &&
-                     x.Notes.ToLower().Contains(q))
-                ).ToList();
+                query = query.Where(x =>
+                    x.WorkOrderNumber.Contains(q) ||
+                    x.CustomerName.Contains(q) ||
+                    x.Title.Contains(q));
             }
 
-            ViewBag.Q = q;
-            return View(list);
-        }
+            if (clientId.HasValue)
+            {
+                query = query.Where(x =>
+                    x.CustomerId == clientId.Value);
+            }
 
-       
+            if (status.HasValue)
+            {
+                query = query.Where(x =>
+                    x.Status == status.Value);
+            }
+
+            var totalRecords = query.Count();
+
+            var items = query
+                .OrderByDescending(x => x.WorkOrderDate)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            ViewBag.Q = q;
+            ViewBag.ClientId = clientId;
+            ViewBag.Status = status;
+
+            ViewBag.Clients = _uow
+                .GetRepository<Client>()
+                .GetAll()
+                .Select(x => new SelectListItem
+                {
+                    Value = x.Id.ToString(),
+                    Text = x.Name
+                })
+                .ToList();
+
+            return View(new PagedResult<WorkorderViewModel>
+            {
+                Items = items,
+                CurrentPage = page,
+                PageSize = pageSize,
+                TotalRecords = totalRecords
+            });
+        }
 
         public IActionResult Create()
         {
@@ -82,13 +122,14 @@ namespace PrintingHousePL.Controllers
                 Id = existing.Id,
                 WorkOrderNumber = existing.WorkOrderNumber,
                 CustomerId = existing.CustomerId,
+                SalesPersonId = existing.SalesPersonId,
                 Description = existing.Description,
                 DueDate = existing.DueDate,
                 Quantity = existing.Quantity,
                 Title = existing.Title,
                 WorkOrderDate = existing.WorkOrderDate,
                 Notes = existing.Notes,
-                Status = existing.Status,
+                Status = existing.Status
                 // Lines will be populated below from repository to ensure values are accurate
             };
 
@@ -100,14 +141,21 @@ namespace PrintingHousePL.Controllers
         private void PopulateSelects()
         {
             ViewBag.Customers = _uow
-       .GetRepository<Client>()
-       .GetAll()
-       .Select(x => new SelectListItem
-       {
-           Value = x.Id.ToString(),
-           Text = x.Name
-       })
-       .ToList();
+           .GetRepository<Client>()
+           .GetAll()
+           .Select(x => new SelectListItem
+           {
+               Value = x.Id.ToString(),
+               Text = x.Name
+           })
+           .ToList();
+            ViewBag.SalesPersons =_uow.GetRepository<SalesPerson>().GetAll()
+            .Where(x => x.IsActive)
+            .Select(x => new SelectListItem
+            {
+                Value = x.Id.ToString(),
+                Text = x.Name
+            }).ToList();
         }
         public IActionResult Details(int id)
         {
@@ -121,6 +169,11 @@ namespace PrintingHousePL.Controllers
                 .GetAll()
                 .Where(x => x.WorkOrderId == id)
                 .ToList();
+
+            var salesPerson = _uow
+                .GetRepository<SalesPerson>()
+                .GetById(workOrder.SalesPersonId??0);
+  
 
             var stockTransactions = _uow
                 .GetRepository<StockTransaction>()
@@ -181,8 +234,38 @@ namespace PrintingHousePL.Controllers
                 return 0;
             });
             var totalSales = salesItems.Sum(x =>x.Quantity * x.UnitPrice);
-            var totalCost =purchaseCost + materialCost;
+            var totalSalesAmount = salesItems.Sum(x => x.Quantity * x.UnitPrice);
+            var totalCost = purchaseCost + materialCost;
+            decimal totalSalesPersonValue = 0;
 
+            if (salesPerson != null)
+            {
+                switch (salesPerson.CommissionType)
+                {
+                    case CommissionType.FixedAmount:
+
+                        totalSalesPersonValue =
+                            salesPerson.CommissionValue;
+
+                        break;
+
+                    case CommissionType.Percentage:
+
+                        totalSalesPersonValue =
+                            totalSalesAmount *
+                            (salesPerson.CommissionValue / 100);
+
+                        break;
+
+                    case CommissionType.ProfitPercentage:
+
+                        totalSalesPersonValue =
+                            (totalSalesAmount - totalCost) *
+                            (salesPerson.CommissionValue / 100);
+
+                        break;
+                }
+            }
             var grossProfit =
                 totalSales - totalCost;
 
@@ -213,16 +296,50 @@ namespace PrintingHousePL.Controllers
                     UnitPrice = x.UnitPrice,
                     Total = x.Quantity * x.UnitPrice
                 }).ToList(),
-                totalDeliveredQuantity = (int)totalDeliveriedAmount,
+                TotalDeliveredQuantity = (int)totalDeliveriedAmount,
                 TotalSales = totalSales,
                 GrossProfit = grossProfit,
                 MarginPercent = margin,
+                SalesPersonValue = totalSalesPersonValue,
 
             };
 
             return View(vm);
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Edit(CreateWorkorderViewModel vm)
+        {
+            if (!ModelState.IsValid)
+            {
+                PopulateSelects();
+                ViewBag.IsEdit = true;
+
+                return View("Create", vm);
+            }
+
+            try
+            {
+                _service.Update(vm.Id??0,vm);
+
+                TempData["SuccessMessage"] =
+                    "تم تعديل أمر التشغيل بنجاح";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] =
+                    "حدث خطأ أثناء تعديل أمر التشغيل: " + ex.Message;
+
+                PopulateSelects();
+                ViewBag.IsEdit = true;
+
+                return View("Create", vm);
+            }
+        }
 
     }
+
 
 }

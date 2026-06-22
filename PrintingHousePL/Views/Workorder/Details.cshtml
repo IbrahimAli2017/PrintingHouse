@@ -6,10 +6,15 @@
     var totalCost =
         Model.TotalPurchaseInvoices +
         Model.TotalMaterialCost;
+    var netProfit = Model.TotalSales - totalCost-Model.SalesPersonValue;
 
+    var NetMarginPercent =
+        Model.TotalSales > 0
+        ? (netProfit / Model.TotalSales) * 100
+        : 0;
     var costPerUnit =
-        Model.WorkOrder.Quantity > 0
-        ? totalCost / Model.WorkOrder.Quantity
+        Model.TotalDeliveredQuantity > 0
+        ? totalCost / Model.TotalDeliveredQuantity
         : 0;
 }
 
@@ -142,7 +147,23 @@
             </div>
         </div>
     </div>
+
     
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+
+                <h6 class="text-muted">
+                    تكلفة المبيعات
+                </h6>
+
+                <h3 class="text-danger fw-bold">
+                    @Model.SalesPersonValue.ToString("N2")
+                </h3>
+
+            </div>
+        </div>
+    </div>
         <div class="col-md-3">
 
             <div class="card stat-card">
@@ -158,8 +179,39 @@
 
                 </div>
             </div>
-
         </div>
+        
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+
+                <h6 class="text-muted">
+                    صافى الربح
+                </h6>
+
+                <h3 class="@(Model.GrossProfit >= 0 ? "text-primary" : "text-danger") fw-bold">
+                    @netProfit.ToString("N2")
+                </h3>
+
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+
+                <h6 class="text-muted">
+                    هامش صافى الربح %
+                </h6>
+
+                <h3 class="text-warning fw-bold">
+                    @NetMarginPercent.ToString("N2") %
+                </h3>
+
+            </div>
+        </div>
+    </div>
 </div>
     <!-- Work Order Info -->
 
@@ -213,7 +265,7 @@
                     </div>
                 </div>
 
-                <div class="col-md-4 mb-3">
+                <div class="col-md-3 mb-3">
                     <label class="text-muted">
                         العنوان
                     </label>
@@ -223,29 +275,40 @@
                     </div>
                 </div>
 
-                <div class="col-md-4 mb-3">
+                <div class="col-md-3 mb-3">
                     <label class="text-muted">
-                        الكمية
+                         الكمية المطلوبة
                     </label>
 
                     <div class="fw-bold">
                         @Model.WorkOrder.Quantity
                     </div>
                 </div>
+                
+                <div class="col-md-3 mb-3">
+                    <label class="text-muted">
+                        الكمية المنتجة
+                    </label>
 
-                <div class="col-md-4 mb-3">
+                    <div class="fw-bold">
+                        @Model.TotalDeliveredQuantity
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
                     <label class="text-muted">
                         الحالة
                     </label>
 
                     <div>
                         <span class="badge bg-success">
-                            @Model.WorkOrder.Status
+                            @Model.WorkOrder.StatusName
                         </span>
                     </div>
                 </div>
+    
 
-                <div class="col-md-12 mb-3">
+                <div class="col-md-6 mb-3">
                     <label class="text-muted">
                         الوصف
                     </label>
@@ -257,7 +320,7 @@
                     </div>
                 </div>
 
-                <div class="col-md-12">
+                <div class="col-md-6">
                     <label class="text-muted">
                         ملاحظات
                     </label>
@@ -268,142 +331,110 @@
                             : Model.WorkOrder.Notes)
                     </div>
                 </div>
+                   <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
 
+                            <div class="text-muted small">
+                                مندوب المبيعات
+                            </div>
+
+                            <div class="fw-bold fs-5">
+                                @(Model.WorkOrder.SalesPersonName ?? "-")
+                            </div>
+
+                        </div>
+                    </div>
             </div>
 
         </div>
 
     </div>
-    <div class="card page-card mb-4">
+   
+   <div class="row">
 
-    <div class="card-header">
-        فواتير البيع
-    </div>
+    <!-- Sales Invoices -->
 
-    <div class="card-body">
+    <div class="col-lg-6">
 
-        @if (Model.SalesInvoices.Any())
-        {
-            <table class="table table-hover">
+        <div class="card page-card h-100">
 
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>الوصف</th>
-                        <th>الكمية</th>
-                        <th>سعر الوحدة</th>
-                        <th>الإجمالي</th>
-                    </tr>
-                </thead>
+            <div class="card-header d-flex justify-content-between">
 
-                <tbody>
+                <span>فواتير البيع</span>
 
-                    @{
-                        int count = 1;
-                    }
+                <span class="badge bg-success">
+                    @Model.TotalSales.ToString("N2")
+                </span>
 
-                    @foreach (var item in Model.SalesInvoices)
-                    {
-                        <tr>
-
-                            <td>@count</td>
-
-                            <td>
-                                @item.Description
-                            </td>
-
-
-                            <td>
-                                @item.Quantity
-                            </td>
-
-                            <td>
-                                @item.UnitPrice.ToString("N2")
-                            </td>
-
-                            <td class="fw-bold text-success">
-                                @item.Total.ToString("N2")
-                            </td>
-
-                        </tr>
-
-                        count++;
-                    }
-
-                </tbody>
-
-                <tfoot>
-
-                    <tr class="table-success">
-
-                        <th colspan="5">
-                            إجمالي المبيعات
-                        </th>
-
-                        <th>
-                            @Model.TotalSales.ToString("N2")
-                        </th>
-
-                    </tr>
-
-                </tfoot>
-
-            </table>
-        }
-        else
-        {
-            <div class="text-center py-4 text-muted">
-                لا توجد فواتير بيع مرتبطة
             </div>
-        }
 
-    </div>
+            <div class="card-body p-0">
 
-</div>
+                @if (Model.SalesInvoices.Any())
+                {
+                    <div class="table-responsive">
 
-    <!-- Cost Breakdown -->
+                        <table class="table align-middle mb-0">
 
-    <div class="card page-card mb-4">
+                            <thead class="table-light">
 
-        <div class="card-header">
-            ملخص التكاليف
-        </div>
+                                <tr>
+                                    <th style="width:50px">#</th>
+                                    <th>الوصف</th>
+                                    <th style="width:90px">الكمية</th>
+                                    <th style="width:120px">السعر</th>
+                                    <th style="width:140px">الإجمالي</th>
+                                </tr>
 
-        <div class="card-body">
+                            </thead>
 
-            <table class="table table-bordered">
+                            <tbody>
 
-                <tbody>
+                                @{
+                                    int count = 1;
+                                }
 
-                    <tr>
-                        <td>تكلفة المشتريات</td>
-                        <td class="text-end">
-                            @Model.TotalPurchaseInvoices.ToString("N2")
-                        </td>
-                    </tr>
+                                @foreach (var item in Model.SalesInvoices)
+                                {
+                                    <tr>
 
-                    <tr>
-                        <td>تكلفة الخامات</td>
-                        <td class="text-end">
-                            @Model.TotalMaterialCost.ToString("N2")
-                        </td>
-                    </tr>
+                                        <td>@count</td>
 
-                    <tr class="table-primary fw-bold">
+                                        <td class="text-wrap">
+                                            @item.Description
+                                        </td>
 
-                        <td>
-                            إجمالي التكلفة
-                        </td>
+                                        <td>
+                                            @item.Quantity
+                                        </td>
 
-                        <td class="text-end">
-                            @totalCost.ToString("N2")
-                        </td>
+                                        <td>
+                                            @item.UnitPrice.ToString("N2")
+                                        </td>
 
-                    </tr>
+                                        <td class="fw-bold text-success">
+                                            @item.Total.ToString("N2")
+                                        </td>
 
-                </tbody>
+                                    </tr>
 
-            </table>
+                                    count++;
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted">
+                        لا توجد فواتير بيع
+                    </div>
+                }
+
+            </div>
 
         </div>
 
@@ -411,164 +442,182 @@
 
     <!-- Purchase Invoices -->
 
-    <div class="card page-card mb-4">
+    <div class="col-lg-6">
 
-        <div class="card-header">
-            فواتير الشراء المرتبطة
-        </div>
+        <div class="card page-card h-100">
 
-        <div class="card-body">
+            <div class="card-header d-flex justify-content-between">
 
-            @if (Model.PurchaseInvoices.Any())
-            {
-                <div class="table-responsive">
+                <span>فواتير الشراء</span>
 
-                    <table class="table align-middle">
+                <span class="badge bg-danger">
+                    @Model.TotalPurchaseInvoices.ToString("N2")
+                </span>
 
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>رقم الفاتورة</th>
-                                <th>التاريخ</th>
-                                <th>الإجمالي</th>
-                            </tr>
-                        </thead>
+            </div>
 
-                        <tbody>
+            <div class="card-body p-0">
 
-                            @{
-                                int i = 1;
-                            }
+                @if (Model.PurchaseInvoices.Any())
+                {
+                    <div class="table-responsive">
 
-                            @foreach (var invoice in Model.PurchaseInvoices)
-                            {
+                        <table class="table align-middle mb-0">
+
+                            <thead class="table-light">
+
                                 <tr>
-
-                                    <td>@i</td>
-
-                                    <td>@invoice.InvoiceNumber</td>
-
-                                    <td>
-                                        @invoice.InvoiceDate.ToShortDateString()
-                                    </td>
-
-                                    <td>
-                                        @invoice.TotalAmount.ToString("N2")
-                                    </td>
-
+                                    <th style="width:50px">#</th>
+                                    <th>رقم الفاتورة</th>
+                                    <th>التاريخ</th>
+                                    <th style="width:140px">الإجمالي</th>
                                 </tr>
 
-                                i++;
-                            }
+                            </thead>
 
-                        </tbody>
+                            <tbody>
 
-                    </table>
+                                @{
+                                    int i = 1;
+                                }
 
-                </div>
-            }
-            else
-            {
-                <div class="text-center text-muted py-4">
-                    لا توجد فواتير مرتبطة
-                </div>
-            }
+                                @foreach (var invoice in Model.PurchaseInvoices)
+                                {
+                                    <tr>
+
+                                        <td>@i</td>
+
+                                        <td>
+                                            @invoice.InvoiceNumber
+                                        </td>
+
+                                        <td>
+                                            @invoice.InvoiceDate.ToShortDateString()
+                                        </td>
+
+                                        <td class="fw-bold text-danger">
+                                            @invoice.TotalAmount.ToString("N2")
+                                        </td>
+
+                                    </tr>
+
+                                    i++;
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted">
+                        لا توجد فواتير شراء
+                    </div>
+                }
+
+            </div>
 
         </div>
 
     </div>
 
-    <!-- Stock Transactions -->
+</div>
+   <div class="card page-card mt-4">
 
-    <div class="card page-card">
+    <div class="card-header d-flex justify-content-between">
 
-        <div class="card-header">
-            حركات المخزون
-        </div>
+        <span>حركات المخزون</span>
 
-        <div class="card-body">
-
-            @if (Model.StockTransactions.Any())
-            {
-                <div class="table-responsive">
-
-                    <table class="table align-middle">
-
-                        <thead>
-
-                            <tr>
-                                <th>#</th>
-                                <th>التاريخ</th>
-                                <th>الصنف</th>
-                                <th>النوع</th>
-                                <th>الكمية</th>
-                                <th>التكلفة</th>
-                                <th>الإجمالي</th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            @{
-                                int c = 1;
-                            }
-
-                            @foreach (var item in Model.StockTransactions)
-                            {
-                                var qty =
-                                    item.QuantityIn > 0
-                                    ? item.QuantityIn
-                                    : item.QuantityOut;
-
-                                <tr>
-
-                                    <td>@c</td>
-
-                                    <td>
-                                        @item.TransactionDate.ToShortDateString()
-                                    </td>
-
-                                    <td>
-                                        @item.ItemName
-                                    </td>
-
-                                    <td>
-                                        @item.Type
-                                    </td>
-
-                                    <td>
-                                        @qty
-                                    </td>
-
-                                    <td>
-                                        @item.UnitCost.ToString("N2")
-                                    </td>
-
-                                    <td>
-                                        @((qty * item.UnitCost).ToString("N2"))
-                                    </td>
-
-                                </tr>
-
-                                c++;
-                            }
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-            }
-            else
-            {
-                <div class="text-center text-muted py-4">
-                    لا توجد حركات مخزون مرتبطة
-                </div>
-            }
-
-        </div>
+        <span class="badge bg-primary">
+            @Model.StockTransactions.Count حركة
+        </span>
 
     </div>
 
+    <div class="card-body p-0">
+
+        @if (Model.StockTransactions.Any())
+        {
+            <div class="table-responsive">
+
+                <table class="table align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>#</th>
+                            <th>التاريخ</th>
+                            <th>الصنف</th>
+                            <th>النوع</th>
+                            <th>الكمية</th>
+                            <th>التكلفة</th>
+                            <th>الإجمالي</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @{
+                            int c = 1;
+                        }
+
+                        @foreach (var item in Model.StockTransactions)
+                        {
+                            var qty =
+                                item.QuantityIn > 0
+                                ? item.QuantityIn
+                                : item.QuantityOut;
+
+                            <tr>
+
+                                <td>@c</td>
+
+                                <td>
+                                    @item.TransactionDate.ToShortDateString()
+                                </td>
+
+                                <td>
+                                    @item.ItemName
+                                </td>
+
+                                <td>
+                                    @item.TypeName
+                                </td>
+
+                                <td>
+                                    @qty
+                                </td>
+
+                                <td>
+                                    @item.UnitCost.ToString("N2")
+                                </td>
+
+                                <td class="fw-bold">
+                                    @item.TotalCost.ToString("N2")
+                                </td>
+
+                            </tr>
+
+                            c++;
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                لا توجد حركات مخزون مرتبطة
+            </div>
+        }
+
+    </div>
+
+</div>
 </div>

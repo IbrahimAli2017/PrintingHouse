@@ -1,4 +1,5 @@
-﻿using PrintingHouseDAL.Entity.Stock;
+﻿using PrintingHouseDAL.Entity.Sales;
+using PrintingHouseDAL.Entity.Stock;
 using PrintingHouseDAL.Enum;
 using PrintingHouseDAL.Shared;
 using System;
@@ -38,7 +39,9 @@ namespace PrintingHouseDAL.Entity
         = new List<StockTransaction>();
         public ICollection<SalesInvoiceItem> SalesInvoiceItems { get; set; }
         = new List<SalesInvoiceItem>();
+        public int? SalesPersonId { get; set; }
 
+        public SalesPerson? SalesPerson { get; set; }
 
     }
 }
