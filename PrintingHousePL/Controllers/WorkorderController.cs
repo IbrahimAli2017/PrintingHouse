@@ -32,44 +32,20 @@ namespace PrintingHousePL.Controllers
      WorkOrderStatus? status,
      int page = 1)
         {
-            const int pageSize = 5;
+            const int pageSize = 2;
 
-            var query = _service.GetAll().AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(q))
-            {
-                query = query.Where(x =>
-                    x.WorkOrderNumber.Contains(q) ||
-                    x.CustomerName.Contains(q) ||
-                    x.Title.Contains(q));
-            }
-
-            if (clientId.HasValue)
-            {
-                query = query.Where(x =>
-                    x.CustomerId == clientId.Value);
-            }
-
-            if (status.HasValue)
-            {
-                query = query.Where(x =>
-                    x.Status == status.Value);
-            }
-
-            var totalRecords = query.Count();
-
-            var items = query
-                .OrderByDescending(x => x.WorkOrderDate)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
+            var model = _service.GetAll(
+                q,
+                clientId,
+                status,
+                page,
+                pageSize);
 
             ViewBag.Q = q;
             ViewBag.ClientId = clientId;
             ViewBag.Status = status;
 
-            ViewBag.Clients = _uow
-                .GetRepository<Client>()
+            ViewBag.Clients = _uow.GetRepository<Client>()
                 .GetAll()
                 .Select(x => new SelectListItem
                 {
@@ -78,15 +54,8 @@ namespace PrintingHousePL.Controllers
                 })
                 .ToList();
 
-            return View(new PagedResult<WorkorderViewModel>
-            {
-                Items = items,
-                CurrentPage = page,
-                PageSize = pageSize,
-                TotalRecords = totalRecords
-            });
+            return View(model);
         }
-
         public IActionResult Create()
         {
             PopulateSelects();
@@ -101,13 +70,13 @@ namespace PrintingHousePL.Controllers
             try
             {
                 _service.Create(vm);
-                TempData["SuccessMessage"] = "تم حفظ الفاتورة بنجاح";
+                TempData["SuccessMessage"] = "تم حفظ امر التشغيل بنجاح";
                 return RedirectToAction(nameof(Index));
             }
             catch (System.Exception ex)
             {
                 // Surface exception message so developer can see reason in UI (remove or secure in production)
-                TempData["ErrorMessage"] = "حصل خطأ أثناء حفظ الفاتورة. " + ex.Message;
+                TempData["ErrorMessage"] = "حصل خطأ أثناء حفظ الامر. " + ex.Message;
                 PopulateSelects();
                 return View(vm);
             }

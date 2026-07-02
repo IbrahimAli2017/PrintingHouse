@@ -1,4 +1,4 @@
-﻿using PrintingHouseBLL.ViewModels;
+﻿using PrintingHouseBLL.ViewModels.ClientVm;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,14 +7,24 @@ using System.Threading.Tasks;
 
 namespace PrintingHouseBLL.Services
 {
-	public interface IClientService
-	{
-		 IEnumerable<ClientViewModel> GetAllClients();
-		 bool CreateClient(CreateClientViewModel clientViewModel);
-		 ClientViewModel? GetById(int id);
-		 UpdatedClientViewModel? GetClientToUpdate(int id);
-		
-		 bool UpdateClient(int id, UpdatedClientViewModel clientToUpdate);
-		bool DeleteClient(int id);
-	}
+    public interface IClientService
+    {
+        IEnumerable<ClientViewModel> GetAllClients();
+
+        IEnumerable<ClientViewModel> SearchClients(string? query);
+
+        ClientViewModel? GetById(int id);
+
+        UpdatedClientViewModel? GetClientToUpdate(int id);
+
+        bool CreateClient(CreateClientViewModel clientViewModel);
+
+        bool UpdateClient(int id, UpdatedClientViewModel updatedClientViewModel);
+
+        bool DeleteClient(int id);
+
+        bool CommercialRegisterExists(string? commercialRegister);
+
+        bool PhoneNumberExists(string phoneNumber);
+    }
 }

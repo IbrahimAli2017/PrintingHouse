@@ -10,6 +10,23 @@ namespace PrintingHouseDAL.Data.Configurations
         {
             builder.HasKey(x => x.Id);
             builder.Property(x => x.Name).IsRequired().HasMaxLength(200);
+            builder.HasData(
+
+               new InvoiceType
+               {
+                   Id = 1,
+                   Name = "ورق",
+                   Description = "فواتير شراء ورق"
+               },
+               new InvoiceType
+               {
+                   Id = 2,
+                   Name = "خدمة",
+                   Description = "خدمات تشغيل (طباعة-سلوفان-تكسير-لزق-زنكات)"
+               }
+
+
+           );
         }
     }
 }

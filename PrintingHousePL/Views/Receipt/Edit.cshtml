@@ -1,0 +1,303 @@
+@model PrintingHouseBLL.ViewModels.Receipt.UpdateReceiptVoucherViewModel
+
+@{
+    ViewData["Title"] = "تعديل سند قبض";
+}
+
+<style>
+    body {
+        background-color: #f5f7fb;
+    }
+
+    .page-card {
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    }
+
+    .page-card .card-header {
+        background: white;
+        border-bottom: 1px solid #eee;
+    }
+
+    .header-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: #eef4ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 10px;
+    }
+
+    .btn {
+        border-radius: 10px;
+    }
+
+    .amount-box {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .amount-box .amount-label {
+        color: #6b7280;
+        font-size: .9rem;
+    }
+
+    .amount-box .amount-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #16a34a;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <form asp-action="Edit" method="post">
+
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All"
+                 class="alert alert-danger mb-4">
+            </div>
+        }
+
+        <div class="card page-card mb-4">
+
+            <div class="card-header d-flex align-items-center gap-3 py-4">
+
+                <div class="header-icon">
+                    <i class="ti ti-cash fs-1"></i>
+                </div>
+
+                <div>
+                    <h1 class="mb-1 fs-3">
+                        تعديل سند قبض
+                    </h1>
+
+                    <p class="text-muted mb-0">
+                        تعديل دفعة مستلمة من عميل
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+                <div class="col-md-4">
+
+                    <label asp-for="VoucherNumber"
+                           class="form-label">
+                        رقم السند
+                    </label>
+
+                    <input asp-for="VoucherNumber"
+                           class="form-control"
+                           readonly />
+
+                </div>
+
+                    <!-- Date -->
+
+                    <div class="col-md-4">
+
+                        <label asp-for="Date"
+                               class="form-label">
+                            التاريخ
+                        </label>
+
+                        <input asp-for="Date"
+                               type="date"
+                               class="form-control" />
+
+                        <span asp-validation-for="Date"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Client -->
+
+                    <div class="col-md-4">
+
+                        <label asp-for="ClientId"
+                               class="form-label">
+                            العميل
+                        </label>
+
+                        <select asp-for="ClientId"
+                                asp-items="ViewBag.Clients"
+                                class="form-select">
+
+                            <option value="">
+                                -- اختر العميل --
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="ClientId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Cash Account -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="CashLedgerAccountId"
+                               class="form-label">
+                            الحساب النقدي
+                        </label>
+
+                        <select asp-for="CashLedgerAccountId"
+                                asp-items="ViewBag.CashAccounts"
+                                class="form-select">
+
+                            <option value="">
+                                -- اختر الحساب --
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="CashLedgerAccountId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Amount -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Amount"
+                               class="form-label">
+                            المبلغ
+                        </label>
+
+                        <input asp-for="Amount"
+                               type="number"
+                               step="0.01"
+                               class="form-control" />
+
+                        <span asp-validation-for="Amount"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Notes -->
+
+        <div class="card page-card mb-4">
+
+            <div class="card-header py-3">
+                ملاحظات
+            </div>
+
+            <div class="card-body">
+
+                <textarea asp-for="Notes"
+                          rows="4"
+                          class="form-control"
+                          placeholder="أدخل أي ملاحظات إضافية">
+                </textarea>
+
+            </div>
+
+        </div>
+
+        <!-- Amount Summary -->
+
+        <div class="card page-card mb-4">
+
+            <div class="card-body">
+
+                <div class="amount-box text-center">
+
+                    <div class="amount-label">
+                        قيمة السند
+                    </div>
+
+                    <div class="amount-value">
+                        <span id="amountPreview">
+                            0.00
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Buttons -->
+
+        <div class="d-flex justify-content-end gap-2">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                إلغاء
+
+            </a>
+
+            <button type="submit"
+                    class="btn btn-success px-4">
+
+                <i class="ti ti-device-floppy"></i>
+
+                حفظ سند القبض
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        const amountInput =
+            document.getElementById("Amount");
+
+        const preview =
+            document.getElementById("amountPreview");
+
+        function updateAmount() {
+
+            const value =
+                parseFloat(amountInput.value || 0);
+
+            preview.innerText =
+                value.toFixed(2) + " جنيه";
+
+        }
+
+        amountInput.addEventListener("input", updateAmount);
+
+        updateAmount();
+
+    </script>
+}

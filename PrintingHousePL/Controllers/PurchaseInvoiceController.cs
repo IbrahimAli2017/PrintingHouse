@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PrintingHouseBLL.Services;
 using PrintingHouseBLL.ViewModels;
@@ -8,6 +9,7 @@ using System.Linq;
 
 namespace PrintingHousePL.Controllers
 {
+    [Authorize]
     public class PurchaseInvoiceController : Controller
     {
         private readonly IPurchaseInvoiceService _service;
@@ -240,9 +242,11 @@ namespace PrintingHousePL.Controllers
             ViewBag.InvoiceTypes = invoiceTypes;
 
             var serviceTypes = _uow.GetRepository<ServiceType>().GetAll().Select(x => new SelectListItem(x.Name, x.Id.ToString())).ToList();
+           ViewBag.serviceTypes = serviceTypes;
             ViewBag.WorkOrders = _uow.GetRepository<WorkOrder>()
                 .GetAll()
                 .Select(x => new SelectListItem{Value = x.Id.ToString(),Text = $"{x.WorkOrderNumber} - {x.Title}"}).ToList();
+            
         }
     }
 }

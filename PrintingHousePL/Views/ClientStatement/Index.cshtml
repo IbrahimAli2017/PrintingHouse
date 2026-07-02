@@ -1,0 +1,334 @@
+@model PrintingHouseBLL.ViewModels.ClientStatement.ClientStatementViewModel
+
+@{
+    ViewData["Title"] = "كشف حساب العميل";
+}
+
+<style>
+    body {
+        background-color: #f5f7fb;
+    }
+
+    .page-card {
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    }
+
+    .header-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: #eef4ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .summary-card {
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    }
+
+    .summary-value {
+        font-size: 1.6rem;
+        font-weight: 700;
+    }
+
+    .table th {
+        white-space: nowrap;
+    }
+
+    .balance-positive {
+        color: #dc2626;
+        font-weight: 700;
+    }
+
+    .balance-zero {
+        color: #16a34a;
+        font-weight: 700;
+    }
+
+    .badge-invoice {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .badge-receipt {
+        background: #dcfce7;
+        color: #166534;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-end mb-3">
+
+    <a asp-controller="Client"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        <i class="ti ti-arrow-right"></i>
+        رجوع إلى العملاء
+
+    </a>
+
+</div>
+
+<div class="card page-card mb-4">
+
+    <div class="card-header bg-white py-4">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="header-icon">
+                <i class="ti ti-report-money fs-1"></i>
+            </div>
+
+            <div>
+
+                <h2 class="mb-1">
+                    كشف حساب العميل
+                </h2>
+
+                <p class="text-muted mb-0">
+                    متابعة جميع الحركات المالية للعميل
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <!-- Client Summary -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-4">
+
+            <div class="card summary-card">
+
+                <div class="card-body">
+
+                    <div class="text-muted mb-2">
+                        اسم العميل
+                    </div>
+
+                    <div class="summary-value text-primary">
+                        @Model.ClientName
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card summary-card">
+
+                <div class="card-body">
+
+                    <div class="text-muted mb-2">
+                        عدد الحركات
+                    </div>
+
+                    <div class="summary-value text-info">
+                        @Model.Transactions.Count
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card summary-card">
+
+                <div class="card-body">
+
+                    <div class="text-muted mb-2">
+                        الرصيد الحالي
+                    </div>
+
+                    <div class="summary-value @(Model.CurrentBalance == 0 ? "balance-zero" : "balance-positive")">
+
+                        @Model.CurrentBalance.ToString("N2")
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Statement -->
+
+    <div class="card page-card">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="mb-0">
+                الحركات المالية
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.Transactions.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th>#</th>
+                                <th>التاريخ</th>
+                                <th>نوع الحركة</th>
+                                <th>رقم المرجع</th>
+                                <th>مدين</th>
+                                <th>دائن</th>
+                                <th>الرصيد</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @{
+                                int count = 1;
+                            }
+
+                            @foreach (var item in Model.Transactions)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @count
+                                    </td>
+
+                                    <td>
+                                        @item.Date.ToString("yyyy-MM-dd")
+                                    </td>
+
+                                    <td>
+
+                                        @if (item.TransactionType.Contains("فاتورة"))
+                                        {
+                                            <span class="badge badge-invoice">
+
+                                                @item.TransactionType
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-receipt">
+
+                                                @item.TransactionType
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            @item.ReferenceNumber
+                                        </strong>
+                                    </td>
+
+                                    <td class="text-danger fw-bold">
+
+                                        @(item.Debit == 0
+                                            ? "-"
+                                            : item.Debit.ToString("N2"))
+
+                                    </td>
+
+                                    <td class="text-success fw-bold">
+
+                                        @(item.Credit == 0
+                                            ? "-"
+                                            : item.Credit.ToString("N2"))
+
+                                    </td>
+
+                                    <td>
+
+                                        <strong>
+                                            @item.Balance.ToString("N2")
+                                        </strong>
+
+                                    </td>
+
+                                </tr>
+
+                                count++;
+                            }
+
+                        </tbody>
+
+                        <tfoot class="table-light">
+
+                            <tr>
+
+                                <th colspan="6"
+                                    class="text-end">
+
+                                    الرصيد النهائي
+
+                                </th>
+
+                                <th>
+
+                                    @Model.CurrentBalance.ToString("N2")
+
+                                </th>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+
+                    <i class="ti ti-report-money display-1 text-muted"></i>
+
+                    <h4 class="mt-3 text-muted">
+                        لا توجد حركات مالية
+                    </h4>
+
+                    <p class="text-muted">
+                        لم يتم تسجيل أي فواتير أو سندات قبض لهذا العميل
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

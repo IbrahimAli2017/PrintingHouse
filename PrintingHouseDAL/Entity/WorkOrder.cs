@@ -28,8 +28,7 @@ namespace PrintingHouseDAL.Entity
         public DateTime? DueDate { get; set; }
 
         public decimal Quantity { get; set; }
-
-        public string Notes { get; set; }
+        public string Notes { get; set; } = string.Empty;
         public WorkOrderStatus Status { get; set; }
         = WorkOrderStatus.Draft;
 

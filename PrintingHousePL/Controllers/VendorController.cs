@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using PrintingHouseBLL.Services;
-using PrintingHouseBLL.ViewModels;
+using PrintingHouseBLL.ViewModels.VendorVm;
 
 namespace PrintingHousePL.Controllers
 {
+    [Authorize]
     public class VendorController : Controller
     {
         private readonly IVendorService _vendorService;
@@ -113,18 +115,18 @@ namespace PrintingHousePL.Controllers
                 foreach (var p in vendorViewModel.ResponsiblePersons)
                 {
                     p.Name = p.Name?.Trim();
-                    p.Phone = p.Phone?.Trim();
+                    p.PhoneNumber = p.PhoneNumber?.Trim();
                     p.Description = p.Description?.Trim();
                 }
 
                 // remove entries that are completely empty (both name and phone empty)
                 vendorViewModel.ResponsiblePersons = vendorViewModel.ResponsiblePersons
-                    .Where(p => !string.IsNullOrWhiteSpace(p.Name) || !string.IsNullOrWhiteSpace(p.Phone))
+                    .Where(p => !string.IsNullOrWhiteSpace(p.Name) || !string.IsNullOrWhiteSpace(p.PhoneNumber))
                     .ToList();
             }
 
             // Ensure at least one responsible person with both name and phone
-            if (vendorViewModel.ResponsiblePersons == null || !vendorViewModel.ResponsiblePersons.Any(p => !string.IsNullOrWhiteSpace(p.Name) && !string.IsNullOrWhiteSpace(p.Phone)))
+            if (vendorViewModel.ResponsiblePersons == null || !vendorViewModel.ResponsiblePersons.Any(p => !string.IsNullOrWhiteSpace(p.Name) && !string.IsNullOrWhiteSpace(p.PhoneNumber)))
             {
                 ModelState.AddModelError(string.Empty, "يجب اضافة شخص مسؤول واحد على الاقل (الاسم ورقم الهاتف مطلوبة)");
                 return View(vendorViewModel);
@@ -138,7 +140,7 @@ namespace PrintingHousePL.Controllers
             }
 
             // Check phone numbers
-            var anyPhoneExists = vendorViewModel.ResponsiblePersons?.Any(p => _vendorService.PhoneNumberExists(p.Phone)) ?? false;
+            var anyPhoneExists = vendorViewModel.ResponsiblePersons?.Any(p => _vendorService.PhoneNumberExists(p.PhoneNumber)) ?? false;
             if (anyPhoneExists)
             {
                 TempData["ErrorMessage"] = "رقم التليفون موجود بالفعل";

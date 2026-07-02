@@ -1,22 +1,95 @@
-@model ClientViewModel
+@model PrintingHouseBLL.ViewModels.VendorVm.VendorViewModel
+
+@{
+    ViewData["Title"] = "حذف المورد";
+}
+
 <div class="container py-5">
-	<h3>تأكيد الحذف</h3>
-	<p>هل تريد حذف المورد التالي؟</p>
-	<dl class="row">
-		<dt class="col-sm-3">الاسم</dt>
-		<dd class="col-sm-9">@Model.Name</dd>
 
-		<dt class="col-sm-3">السجل التجاري</dt>
-		<dd class="col-sm-9">@Model.CommercialRegisterDisplay</dd>
+    <div class="card shadow-sm">
 
-		<dt class="col-sm-3">الشخص المسؤول</dt>
-		<dd class="col-sm-9">@Model.ResponsibleName</dd>
-	</dl>
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">
+                تأكيد حذف المورد
+            </h4>
+        </div>
 
-	<form asp-action="DeleteConfirmed" method="post">
-		@Html.AntiForgeryToken()
-		<input type="hidden" name="id" value="@Model.Id" />
-		<button type="submit" class="btn btn-danger">حذف</button>
-		<a asp-action="Index" class="btn btn-secondary">إلغاء</a>
-	</form>
+        <div class="card-body">
+
+            <p class="text-muted">
+                هل أنت متأكد أنك تريد حذف هذا المورد؟ لا يمكن التراجع بعد الحذف.
+            </p>
+
+            <hr />
+
+            <dl class="row">
+
+                <dt class="col-sm-3">
+                    اسم المورد
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.Name
+                </dd>
+
+                <dt class="col-sm-3">
+                    السجل التجاري
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.CommercialRegisterDisplay
+                </dd>
+
+                <dt class="col-sm-3">
+                    المسؤول
+                </dt>
+
+                <dd class="col-sm-9">
+                    @(Model.ResponsiblePersons?.FirstOrDefault()?.Name ?? "لا يوجد")
+                </dd>
+
+                <dt class="col-sm-3">
+                    العنوان
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.Address
+                </dd>
+
+            </dl>
+
+            <form asp-action="Delete" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="id"
+                       value="@Model.Id" />
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-danger">
+
+                        <i class="ti ti-trash"></i>
+                        حذف نهائي
+
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+
+                        <i class="ti ti-arrow-right"></i>
+                        إلغاء
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
 </div>

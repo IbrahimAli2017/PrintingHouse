@@ -10,7 +10,14 @@ namespace PrintingHouseDAL.Shared
 	[Owned]
 	public class Address
 	{
-		public string City { get; set; }
+        public Address() { }
+        public Address(string city, string street)
+        {
+            City = city;
+            Street = street;
+        }
+
+        public string City { get; set; }
 		public string Street { get; set; }
 	}
 }

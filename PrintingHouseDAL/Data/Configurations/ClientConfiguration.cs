@@ -14,8 +14,6 @@ namespace PrintingHouseDAL.Data.Configurations
 		public new void Configure(EntityTypeBuilder<Client> builder)
 		{
 			base.Configure(builder);
-			builder.Property(X => X.ResponsibleFname).HasColumnType("nvarchar").HasMaxLength(50).IsRequired();
-			builder.Property(X => X.ResponsibleLname).HasColumnType("nvarchar").HasMaxLength(50).IsRequired();
 			
 			
 		}

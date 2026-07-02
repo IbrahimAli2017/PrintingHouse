@@ -12,21 +12,24 @@ namespace PrintingHouseDAL.Data.UnitOfWork
 	public class UnitOfWork : IUnitOfWork
 	{
 		private readonly SystemDbContext _dbContext;
-	private readonly IClientRepository _clientRepository;
-	private readonly IVendorRepository _vendorRepository;
-	private readonly Dictionary<Type, object> _repositories = new Dictionary<Type, object>();
+		private readonly IVendorRepository _vendorRepository;
+        private readonly IClientRepository _clientRepository;
+        private readonly Dictionary<Type, object> _repositories = new Dictionary<Type, object>();
 
-	public UnitOfWork(SystemDbContext dbContext, IClientRepository clientRepository, IVendorRepository vendorRepository)
-	{
-		_dbContext = dbContext;
-		_clientRepository = clientRepository;
-		_vendorRepository = vendorRepository;
-	}
+        public UnitOfWork(
+		    SystemDbContext dbContext,
+			IVendorRepository vendorRepository,
+			IClientRepository clientRepository)
+        {
+            _dbContext = dbContext;
+            _vendorRepository = vendorRepository;
+            _clientRepository = clientRepository;
+        }
+        public IVendorRepository VendorRepository => _vendorRepository;
 
-	public IClientRepository ClientRepository => _clientRepository;
-	public IVendorRepository VendorRepository => _vendorRepository;
+        public IClientRepository ClientRepository => _clientRepository;
 
-		public int Complete()
+        public int Complete()
 		{
 			return _dbContext.SaveChanges();
 		}

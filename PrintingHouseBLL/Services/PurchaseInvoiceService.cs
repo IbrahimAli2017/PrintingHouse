@@ -1,10 +1,12 @@
+using Microsoft.Extensions.Logging;
+using PrintingHouseBLL.Services.Accounting;
+using PrintingHouseBLL.ViewModels;
 using PrintingHouseDAL.Data.UnitOfWork;
 using PrintingHouseDAL.Entity;
-using PrintingHouseBLL.ViewModels;
+using PrintingHouseDAL.Entity.Accounting.LedgerAccounts;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
-using Microsoft.Extensions.Logging;
 
 namespace PrintingHouseBLL.Services
 {
@@ -12,11 +14,12 @@ namespace PrintingHouseBLL.Services
     {
         private readonly IUnitOfWork _uow;
         private readonly Microsoft.Extensions.Logging.ILogger<PurchaseInvoiceService> _logger;
+        private readonly IJournalEntryService _journalEntryService;
 
-        public PurchaseInvoiceService(IUnitOfWork uow, Microsoft.Extensions.Logging.ILogger<PurchaseInvoiceService> logger)
+        public PurchaseInvoiceService(IUnitOfWork uow,IJournalEntryService journalEntryService)
         {
             _uow = uow;
-            _logger = logger;
+            _journalEntryService = journalEntryService;
         }
 
         public IEnumerable<PurchaseInvoiceViewModel> GetAll()
@@ -101,9 +104,6 @@ namespace PrintingHouseBLL.Services
 
         public void Create(CreatePurchaseInvoiceViewModel vm)
         {
-            _logger.LogInformation(
-    "Creating Invoice: Number={Number},",
-    vm.WorkOrderId);
             var ent = new PurchaseInvoice
             {
                 InvoiceNumber = vm.InvoiceNumber,
@@ -147,6 +147,22 @@ namespace PrintingHouseBLL.Services
                 _uow.GetRepository<PurchaseInvoice>().Add(ent);
                 _uow.Complete();
             }
+            var vendor = _uow.GetRepository<Vendor>()
+            .GetById(vm.SupplierId);
+
+            var expenseAccount = _uow.GetRepository<LedgerAccount>()
+                .GetAll(x => x.AccountType == AccountType.Expense)
+                .FirstOrDefault();
+
+            if (vendor == null || expenseAccount == null)
+                return ;
+
+            _journalEntryService.PostPurchaseInvoice(
+                vendor.LedgerAccountId,
+                expenseAccount.Id,
+                ent.TotalAmount,
+                ent.InvoiceNumber
+            );
         }
 
         public void Update(int id, CreatePurchaseInvoiceViewModel vm)

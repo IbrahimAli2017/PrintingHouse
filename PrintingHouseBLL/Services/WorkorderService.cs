@@ -1,10 +1,13 @@
+using Microsoft.Extensions.Logging;
+using PrintingHouseBLL.ViewModels;
+using PrintingHouseBLL.ViewModels.Common;
 using PrintingHouseDAL.Data.UnitOfWork;
 using PrintingHouseDAL.Entity;
-using PrintingHouseBLL.ViewModels;
+using PrintingHouseDAL.Entity.Sales;
+using PrintingHouseDAL.Enum;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
-using Microsoft.Extensions.Logging;
 
 namespace PrintingHouseBLL.Services
 {
@@ -19,32 +22,101 @@ namespace PrintingHouseBLL.Services
             _logger = logger;
         }
 
-        public IEnumerable<WorkorderViewModel> GetAll()
+        public PagedResult<WorkorderViewModel> GetAll(
+    string? q,
+    int? clientId,
+    WorkOrderStatus? status,
+    int page,
+    int pageSize)
         {
             try
             {
                 var repo = _uow.GetRepository<WorkOrder>();
-                var list = repo.GetAll().ToList();
 
-                var clientsRepo = _uow.GetRepository<Client>();
-                var clientIds = list.Select(x => x.CustomerId).Distinct().ToList();
-                var clients = clientsRepo.GetAll(v => clientIds.Contains(v.Id)).ToDictionary(v => v.Id, v => v);
+                var query = repo.GetAll();
 
-
-                foreach (var ent in list)
+                // Search
+                if (!string.IsNullOrWhiteSpace(q))
                 {
-                    if (clients.TryGetValue(ent.CustomerId, out var v)) ent.Customer = v;
+                    query = query.Where(x =>
+                        x.WorkOrderNumber.Contains(q) ||
+                        x.Title.Contains(q));
                 }
 
-                return list.Select(MapToVm);
+                // Customer filter
+                if (clientId.HasValue)
+                {
+                    query = query.Where(x =>
+                        x.CustomerId == clientId.Value);
+                }
+
+                // Status filter
+                if (status.HasValue)
+                {
+                    query = query.Where(x =>
+                        x.Status == status.Value);
+                }
+
+                var totalRecords = query.Count();
+
+                var list = query
+                    .OrderByDescending(x => x.Id)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+
+                // Load Customers
+                var clientIds = list
+                    .Select(x => x.CustomerId)
+                    .Distinct()
+                    .ToList();
+
+                var clients = _uow.GetRepository<Client>()
+                    .GetAll(x => clientIds.Contains(x.Id))
+                    .ToDictionary(x => x.Id);
+
+                // Load SalesPersons
+                var salesIds = list
+                    .Where(x => x.SalesPersonId.HasValue)
+                    .Select(x => x.SalesPersonId!.Value)
+                    .Distinct()
+                    .ToList();
+
+                var salesPersons = _uow.GetRepository<SalesPerson>()
+                    .GetAll(x => salesIds.Contains(x.Id))
+                    .ToDictionary(x => x.Id);
+
+                foreach (var item in list)
+                {
+                    if (clients.TryGetValue(item.CustomerId, out var customer))
+                        item.Customer = customer;
+
+                    if (item.SalesPersonId.HasValue &&
+                        salesPersons.TryGetValue(item.SalesPersonId.Value, out var sp))
+                        item.SalesPerson = sp;
+                }
+
+                return new PagedResult<WorkorderViewModel>
+                {
+                    Items = list.Select(MapToVm).ToList(),
+                    CurrentPage = page,
+                    PageSize = pageSize,
+                    TotalRecords = totalRecords
+                };
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to get purchase invoices. Ensure migrations are applied and database is reachable.");
-                return Enumerable.Empty<WorkorderViewModel>();
+                _logger.LogError(ex, "Failed to retrieve work orders.");
+
+                return new PagedResult<WorkorderViewModel>
+                {
+                    Items = new List<WorkorderViewModel>(),
+                    CurrentPage = page,
+                    PageSize = pageSize,
+                    TotalRecords = 0
+                };
             }
         }
-
         public WorkorderViewModel? GetById(int id)
         {
             try
@@ -52,7 +124,12 @@ namespace PrintingHouseBLL.Services
                 var repo = _uow.GetRepository<WorkOrder>();
                 var ent = repo.GetById(id);
                 if (ent is null) return null;
-
+                if (ent.SalesPersonId.HasValue)
+                {
+                    ent.SalesPerson = _uow
+                        .GetRepository<SalesPerson>()
+                        .GetById(ent.SalesPersonId.Value);
+                }
                 // ensure supplier is loaded
                 var client = _uow.GetRepository<Client>().GetById(ent.CustomerId);
                 if (client is not null) ent.Customer = client;
@@ -77,7 +154,7 @@ namespace PrintingHouseBLL.Services
                 Title = vm.Title,
                 WorkOrderDate = vm.WorkOrderDate,
                 WorkOrderNumber = vm.WorkOrderNumber,
-                Notes = vm.Notes,
+                Notes = vm.Notes??string.Empty,
                 Status = vm.Status,
                 SalesPersonId = vm.SalesPersonId
             };
@@ -120,7 +197,7 @@ namespace PrintingHouseBLL.Services
                 ent.WorkOrderNumber = vm.WorkOrderNumber;
             }
             ent.Quantity = vm.Quantity;
-            ent.Notes = vm.Notes;
+            ent.Notes = vm.Notes??string.Empty;
             ent.Title = vm.Title;
             ent.DueDate = vm.DueDate;
             ent.CustomerId = vm.CustomerId;
@@ -160,6 +237,7 @@ namespace PrintingHouseBLL.Services
                 Notes = ent.Notes,
                 Status = ent.Status,
                 SalesPersonId = ent.SalesPersonId,
+                SalesPersonName = ent.SalesPerson?.Name,
             };
         }
 

@@ -1,137 +1,291 @@
-@model IEnumerable<ClientViewModel>
+@model IEnumerable<PrintingHouseBLL.ViewModels.VendorVm.VendorViewModel>
+
 @if (TempData["SuccessMessage"] is not null)
 {
-
-	<div id="Alert" class="alert alert-success alert-dismissible fade show">
-		<i class="bi bi-check-circle-fill me-2"></i>
-		@TempData["SuccessMessage"]
-		<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-	</div>
+    <div id="Alert" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
 }
-
-
 
 @if (TempData["ErrorMessage"] is not null)
 {
-
-	<div id="Alert" class="alert alert-danger alert-dismissible fade show">
-		<i class="bi bi-exclamation-triangle-fill me-2"></i>
-		@TempData["ErrorMessage"]
-		<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-	</div>
+    <div id="Alert" class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
 }
 
 <div class="index-page">
-	<div class="page-header">
-		<div>
-			<h2>الموردون</h2>
-			<p>إدارة بيانات جميع الموردين المسجلين في النظام</p>
-		</div>
 
-		<div class="d-flex align-items-center gap-3">
-			<form method="get" class="d-flex" onsubmit="return true;">
-				<input id="searchClinet" name="q" value="@(ViewBag.SearchQuery ?? string.Empty)" class="form-control searchInput" style="width: 250px;" placeholder="بحث بالاسم ..." type="search">
-			</form>
-			<a class="btn btn-primary" asp-controller="Vendor" asp-action="Create">
-				<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:18px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
-				إضافة مورد
-			</a>
-		</div>
-	</div>
+    <div class="page-header">
 
-	<div class="table-card">
-		<div class="table-responsive">
-			@if (Model is not null && Model.Any())
-			{
-				<table class="table align-middle">
-					<thead>
-						<tr>
-							<th class="text-center" style="width: 50px;">#</th>
-							<th>@Html.DisplayNameFor(X => X.Name)</th>
-							<th class="text-end">الرصيد</th>
-							<th>@Html.DisplayNameFor(X => X.CommercialRegisterDisplay)</th>
-							<th>@Html.DisplayNameFor(X => X.ResponsibleName)</th>
-							<th>@Html.DisplayNameFor(X => X.PhoneNumbers)</th>
-							<th>@Html.DisplayNameFor(X => X.Address)</th>
-					<th class="text-center" style="width: 80px;">أجراءات</th>
-						</tr>
-					</thead>
-					<tbody>
-						@{
-							int count = 1;
-						}
-						@foreach (var client in Model)
-						{
-							<tr>
-								<td class="text-center fw-bold text-muted">@count.ToString("D2")</td>
-								<td class="fw-bold">@client.Name</td>
-					<td class="text-end fw-bold">@client.Balance.ToString("N2")</td>
-					<td><span class="badge bg-light text-dark border">@client.CommercialRegisterDisplay</span></td>
-					<td>@client.ResponsibleName</td>
-					<td>
-						<div style="font-size:13px;">@((client.PhoneNumbers != null && client.PhoneNumbers.Any()) ? client.PhoneNumbers.First() : string.Empty)</div>
-					</td>
-					<td class="text-muted" style="max-width: 200px;">@client.Address</td>
-					<td class="text-center">
-						<div class="dropdown">
-							<button class="btn btn-sm btn-ghost dropdown-toggle" type="button" id="actionsDropdown@client.Id" data-bs-toggle="dropdown" aria-expanded="false">
-								<i class="ti ti-dots"></i>
-							</button>
-							<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="actionsDropdown@client.Id">
-								<li>
-									<a class="dropdown-item d-flex align-items-center" asp-action="Details" asp-route-id="@client.Id">
-										<i class="ti ti-eye text-muted" aria-hidden="true"></i>
-										<span class="flex-grow-1 text-end">عرض</span>
-									</a>
-								</li>
-								<li>
-									<a class="dropdown-item d-flex align-items-center" asp-action="Edit" asp-route-id="@client.Id">
-										<i class="ti ti-edit text-muted" aria-hidden="true"></i>
-										<span class="flex-grow-1 text-end">تعديل</span>
-									</a>
-								</li>
-								<li>
-									<form method="post" asp-action="DeleteConfirmed" class="m-0 p-0">
-										@Html.AntiForgeryToken()
-										<input type="hidden" name="id" value="@client.Id" />
-										<button type="submit" class="dropdown-item d-flex align-items-center text-danger" onclick="return confirm('هل أنت متأكد أنك تريد حذف هذا المورد؟ سيتم أيضًا حذف الأشخاص المسؤولين المرتبطين به.')">
-											<i class="ti ti-trash" aria-hidden="true"></i>
-											<span class="flex-grow-1 text-end">حذف</span>
-										</button>
-									</form>
-								</li>
-							</ul>
-						</div>
-					</td>
-							</tr>
-							count++;
-						}
-					</tbody>
-				</table>
-			}
-			else
-			{
-				<div class="text-center py-5">
-					<i class="ti ti-users-minus display-1 text-muted"></i>
-					<h4 class="mt-3 text-muted">لا يوجد موردون</h4>
-					<p class="text-muted">اضف اول مورد حتى يتم العرض</p>
-				</div>
-			}
-		</div>
-	</div>
+        <div>
+            <h2>الموردين</h2>
+            <p>إدارة جميع الموردين المسجلين بالنظام</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+
+            <form method="get">
+
+                <input name="q"
+                       value="@(ViewBag.SearchQuery ?? "")"
+                       class="form-control searchInput"
+                       style="width:250px"
+                       type="search"
+                       placeholder="بحث..." />
+
+            </form>
+
+            <a asp-action="Create"
+               class="btn btn-primary">
+
+                <i class="ti ti-plus"></i>
+
+                إضافة مورد
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="table-card">
+
+        <div class="table-responsive">
+
+            @if (Model.Any())
+            {
+                <table class="table align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th width="60">#</th>
+
+                            <th>@Html.DisplayNameFor(x => x.Name)</th>
+
+                            <th>@Html.DisplayNameFor(x => x.CommercialRegisterDisplay)</th>
+
+                            <th>@Html.DisplayNameFor(x => x.ResponsiblePersons[0].Name)</th>
+
+                            <th>@Html.DisplayNameFor(x => x.Address)</th>
+
+                            <th width="80" class="text-center">
+                                الإجراءات
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @{
+                            int i = 1;
+                        }
+
+                        @foreach (var vendor in Model)
+                        {
+                            var firstResponsible = vendor.ResponsiblePersons.FirstOrDefault();
+
+                            var tooltip = string.Join("\n",
+                                vendor.ResponsiblePersons.Select(r =>
+                                    $"{r.Name} - {r.PhoneNumber}"));
+
+                            <tr>
+
+                                <td class="fw-bold text-muted">
+                                    @i.ToString("D2")
+                                </td>
+
+                                <td class="fw-bold">
+                                    @vendor.Name
+                                </td>
+
+                                <td>
+
+                                    <span class="badge bg-light text-dark border">
+
+                                        @vendor.CommercialRegisterDisplay
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    @if (firstResponsible != null)
+                                    {
+                                        <div title="@tooltip">
+
+                                            <div class="fw-bold">
+                                                @firstResponsible.Name
+                                            </div>
+
+                                            <small class="text-muted">
+                                                @firstResponsible.PhoneNumber
+                                            </small>
+
+                                            @if (vendor.ResponsiblePersons.Count > 1)
+                                            {
+                                                <div class="mt-1">
+                                                    <span class="badge bg-secondary">
+                                                        +@(vendor.ResponsiblePersons.Count - 1)
+                                                    </span>
+                                                </div>
+                                            }
+
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            --
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    @vendor.Address
+
+                                </td>
+
+                                <td class="text-center">
+
+                                    <div class="dropdown">
+
+                                        <button class="btn btn-sm btn-ghost dropdown-toggle"
+                                                data-bs-toggle="dropdown">
+
+                                            <i class="ti ti-dots"></i>
+
+                                        </button>
+
+                                        <ul class="dropdown-menu dropdown-menu-end">
+
+                                            <li>
+
+                                                <a class="dropdown-item d-flex align-items-center"
+                                                   asp-controller="VendorStatement"
+                                                   asp-action="Index"
+                                                   asp-route-vendorId="@vendor.Id">
+
+                                                    <i class="ti ti-file-text"></i>
+
+                                                    <span class="flex-grow-1 text-end">
+                                                        كشف الحساب
+                                                    </span>
+
+                                                </a>
+
+                                            </li>
+
+                                            <li>
+
+                                                <a class="dropdown-item d-flex align-items-center"
+                                                   asp-action="Edit"
+                                                   asp-route-id="@vendor.Id">
+
+                                                    <i class="ti ti-edit"></i>
+
+                                                    <span class="flex-grow-1 text-end">
+                                                        تعديل
+                                                    </span>
+
+                                                </a>
+
+                                            </li>
+
+                                            <li>
+                                            <a class="dropdown-item text-danger d-flex align-items-center"
+                                                   asp-action="Delete"
+                                                   asp-route-id="@vendor.Id">
+
+                                                    <i class="ti ti-trash"></i>
+
+                                                    <span class="flex-grow-1 text-end">
+                                                        حذف
+                                                    </span>
+
+                                                </a>
+
+
+                                            </li>
+
+                                        </ul>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            i++;
+                        }
+
+                    </tbody>
+
+                </table>
+            }
+            else
+            {
+
+                <div class="text-center py-5">
+
+                    <i class="ti ti-building-store display-1 text-muted"></i>
+
+                    <h4 class="mt-3">
+
+                        لا يوجد موردين
+
+                    </h4>
+
+                    <p class="text-muted">
+
+                        قم بإضافة أول مورد.
+
+                    </p>
+
+                </div>
+
+            }
+
+        </div>
+
+    </div>
+
 </div>
 
+@section Scripts
+{
+    <script>
 
-	<script>
-		document.addEventListener("DOMContentLoaded", function () {
-			const alertBox = document.getElementById("Alert");
-			if (alertBox) {
-				setTimeout(() => {
-					alertBox.style.transition = "opacity 0.5s ease";
-					alertBox.style.opacity = "0";
-					setTimeout(() => alertBox.remove(), 500);
-				}, 1500);
-			}
-		});
-	</script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const alert = document.getElementById("Alert");
+
+            if (alert) {
+
+                setTimeout(function () {
+
+                    alert.style.transition = "opacity .5s";
+
+                    alert.style.opacity = "0";
+
+                    setTimeout(() => alert.remove(), 500);
+
+                }, 1500);
+
+            }
+
+        });
+
+    </script>
 }

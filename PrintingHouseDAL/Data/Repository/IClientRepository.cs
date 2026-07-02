@@ -9,9 +9,11 @@ using System.Threading.Tasks;
 
 namespace PrintingHouseDAL.Data.Repository
 {
-	public interface IClientRepository 
-	{
-		public IEnumerable<Client> GetAllWithPhoneNumbers(Expression<Func<Client,bool>>? condition=null);
-		public Client? GetByIdWithPhoneNumbers(int id);
-	}
+    public interface IClientRepository
+    {
+        Client? GetByIdWithResponsiblePersons(int id);
+
+        IEnumerable<Client> GetClientsWithResponsiblePersons(
+            Expression<Func<Client, bool>>? condition = null);
+    }
 }

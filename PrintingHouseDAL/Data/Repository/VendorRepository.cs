@@ -23,7 +23,7 @@ namespace PrintingHouseDAL.Data.Repository
             return _dbContext.Vendors.Include(x => x.ResponsiblePersons).Where(condition).ToList();
         }
 
-        public Vendor? GetByIdWithPhoneNumbers(int id)
+        public Vendor? GetByIdWithResponsiblePersons(int id)
         {
             return _dbContext.Set<Vendor>().Include(x => x.ResponsiblePersons).FirstOrDefault(x => x.Id == id);
         }

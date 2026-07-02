@@ -1,0 +1,62 @@
+@model RegisterViewModel
+
+@{
+	ViewData["Title"] = "Register";
+	Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="card shadow-lg">
+	<div class="card-body">
+		<h2 class="card-title text-center mb-4">إنشاء حساب جديد</h2>
+
+		<form asp-action="Register" method="post" novalidate>
+			<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert">
+			</div>
+
+			<div class="mb-3">
+				<label asp-for="FirstName" class="form-label">الاسم الأول</label>
+				<input asp-for="FirstName" class="form-control" placeholder="أدخل اسمك الأول" />
+				<span asp-validation-for="FirstName" class="text-danger"></span>
+			</div>
+
+			<div class="mb-3">
+				<label asp-for="LastName" class="form-label">اسم العائلة</label>
+				<input asp-for="LastName" class="form-control" placeholder="أدخل اسم عائلتك" />
+				<span asp-validation-for="LastName" class="text-danger"></span>
+			</div>
+
+			<div class="mb-3">
+				<label asp-for="Email" class="form-label">عنوان البريد الإلكتروني</label>
+				<input asp-for="Email" class="form-control" placeholder="أدخل بريدك الإلكتروني" />
+				<span asp-validation-for="Email" class="text-danger"></span>
+			</div>
+
+			<div class="mb-3">
+				<label asp-for="Password" class="form-label">كلمة المرور</label>
+				<input asp-for="Password" class="form-control" placeholder="أدخل كلمة مرور (بحد أدنى 6 أحرف)" />
+				<span asp-validation-for="Password" class="text-danger"></span>
+			</div>
+
+			<div class="mb-3">
+				<label asp-for="ConfirmPassword" class="form-label">تأكيد كلمة المرور</label>
+				<input asp-for="ConfirmPassword" class="form-control" placeholder="أعد إدخال كلمة المرور" />
+				<span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+			</div>
+
+			<button type="submit" class="btn btn-primary w-100 mb-3">إنشاء حساب</button>
+		</form>
+
+		<hr />
+
+		<p class="text-center mb-0">
+			هل لديك حساب بالفعل؟ 
+			<a asp-action="Login" class="fw-bold">
+				اضغط هنا للدخول
+			</a>
+		</p>
+	</div>
+</div>
+
+@section Scripts {
+	@{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

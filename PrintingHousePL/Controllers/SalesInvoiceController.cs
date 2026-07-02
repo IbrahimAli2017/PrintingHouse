@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PrintingHouseBLL.Services;
 using PrintingHouseBLL.ViewModels;
@@ -7,6 +8,7 @@ using PrintingHouseDAL.Entity;
 
 namespace PrintingHousePL.Controllers
 {
+    [Authorize]
     public class SalesInvoiceController : Controller
     {
         private readonly ISalesInvoiceService _service;

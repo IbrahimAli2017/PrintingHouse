@@ -1,4 +1,5 @@
-﻿using PrintingHouseDAL.Shared;
+﻿using PrintingHouseDAL.Entity.Accounting.LedgerAccounts;
+using PrintingHouseDAL.Shared;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,11 +11,15 @@ namespace PrintingHouseDAL.Entity
 {
 	public class Client:OrganizationEntity
 	{
-		public string ResponsibleFname { get; set; } = null!;
-		public string ResponsibleLname { get; set; } = null!;
-		
-		//Navigation Property
-		public ICollection<ClientPhoneNumbers> ClientPhoneNumbers { get; set; }
+        public ICollection<ResponsiblePersonEntity> ResponsiblePersons { get; set; }
+        = new List<ResponsiblePersonEntity>();
 
-	}
+        public int LedgerAccountId { get; set; }
+
+        public LedgerAccount LedgerAccount { get; set; } = null!;
+
+        public ICollection<SalesInvoice> SalesInvoices { get; set; }
+            = new List<SalesInvoice>();
+
+    }
 }

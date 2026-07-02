@@ -167,7 +167,26 @@ var actionName = isEdit ? "Edit" : "Create";
                     <span asp-validation-for="InvoiceTypeId"
                           class="text-danger"></span>
                 </div>
+                <div class="col-md-4"
+     id="serviceTypeContainer">
 
+    <label asp-for="ServiceTypeId"
+           class="form-label">
+        نوع الخدمة
+    </label>
+
+    <select asp-for="ServiceTypeId"
+            class="form-select"
+            asp-items="@(ViewBag.ServiceTypes as IEnumerable<SelectListItem>)">
+
+        <option value="">-- اختر نوع الخدمة --</option>
+
+    </select>
+
+    <span asp-validation-for="ServiceTypeId"
+          class="text-danger"></span>
+
+</div>
                 <div class="col-md-4">
                     <label asp-for="InvoiceDate"
                            class="form-label">
@@ -453,7 +472,39 @@ var actionName = isEdit ? "Edit" : "Create";
     }
 
     recalcInvoiceTotal();
+    //----------------------------------------------------
+// Show/Hide Service Type
+//----------------------------------------------------
 
+const invoiceType =
+    document.getElementById("InvoiceTypeId");
+
+const serviceContainer =
+    document.getElementById("serviceTypeContainer");
+
+const serviceType =
+    document.getElementById("ServiceTypeId");
+
+function toggleServiceType() {
+
+    // InvoiceTypeId = 2 => Service
+
+    if (invoiceType.value == "2") {
+
+        serviceContainer.style.display = "";
+
+    }
+    else {
+
+        serviceContainer.style.display = "none";
+
+        serviceType.value = "";
+    }
+}
+
+invoiceType.addEventListener("change", toggleServiceType);
+
+toggleServiceType();
 </script>
 
 }

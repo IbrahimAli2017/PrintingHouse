@@ -1,6 +1,8 @@
-﻿using PrintingHouseBLL.ViewModels;
+﻿using PrintingHouseBLL.Services.Accounting;
+using PrintingHouseBLL.ViewModels;
 using PrintingHouseDAL.Data.UnitOfWork;
 using PrintingHouseDAL.Entity;
+using PrintingHouseDAL.Entity.Accounting.LedgerAccounts;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,10 +14,14 @@ namespace PrintingHouseBLL.Services
     public class SalesInvoiceService : ISalesInvoiceService
     {
         private readonly IUnitOfWork _uow;
+        private readonly IJournalEntryService _journalEntryService;
 
-        public SalesInvoiceService(IUnitOfWork uow)
+        public SalesInvoiceService(
+            IUnitOfWork unitOfWork,
+            IJournalEntryService journalEntryService)
         {
-            _uow = uow;
+            _uow = unitOfWork;
+            _journalEntryService = journalEntryService;
         }
 
         public List<SalesInvoiceViewModel> GetAll()
@@ -99,6 +105,7 @@ namespace PrintingHouseBLL.Services
 
         public void Create(CreateSalesInvoiceViewModel vm)
         {
+            
             var invoice = new SalesInvoice
             {
                 InvoiceNumber = vm.InvoiceNumber,
@@ -131,6 +138,19 @@ namespace PrintingHouseBLL.Services
             }
 
             _uow.Complete();
+            var client = _uow.GetRepository<Client>()
+                .GetById(vm.CustomerId);
+            var revenueAccount = _uow.GetRepository<LedgerAccount>()
+                .GetAll(x => x.AccountType == AccountType.Revenue)
+                .FirstOrDefault();
+            // 3. Post Journal Entry
+            _journalEntryService.PostSalesInvoice(
+                client.LedgerAccountId,
+                revenueAccount.Id,
+                invoice.TotalAmount,
+                invoice.InvoiceNumber
+            );
+
         }
 
         public void Update(CreateSalesInvoiceViewModel vm)

@@ -2,13 +2,20 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using PrintingHouseBLL;
 using PrintingHouseBLL.Services;
+using PrintingHouseBLL.Services.Accounting;
+using PrintingHouseBLL.Services.ClientStatement;
 using PrintingHouseBLL.Services.sales;
 using PrintingHouseBLL.Services.Stock;
+using PrintingHousePL.Services.Auth;
+using PrintingHousePL.Services.Email;
 using PrintingHouseDAL.Data.Context;
 using PrintingHouseDAL.Data.Repository;
 using PrintingHouseDAL.Data.UnitOfWork;
+using PrintingHouseDAL.Entity;
 
 namespace PrintingHousePL
 {
@@ -24,7 +31,37 @@ namespace PrintingHousePL
 
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
             );
+
+            // Add Identity services
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+                .AddEntityFrameworkStores<SystemDbContext>()
+                .AddDefaultTokenProviders();
+
+            // Configure Identity options
+            builder.Services.Configure<IdentityOptions>(options =>
+            {
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequiredLength = 6;
+                options.User.RequireUniqueEmail = true;
+                options.SignIn.RequireConfirmedEmail = false;
+            });
+
+            // Configure authentication cookie
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.LogoutPath = "/Account/Logout";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+                options.ExpireTimeSpan = TimeSpan.FromHours(24);
+                options.SlidingExpiration = true;
+            });
+
             builder.Services.AddScoped<IUnitOfWork,UnitOfWork>();
+            builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+            builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
             builder.Services.AddScoped<IClientService,ClientService>();
             builder.Services.AddScoped<IPurchaseInvoiceService>(sp => ActivatorUtilities.CreateInstance<PurchaseInvoiceService>(sp));
             builder.Services.AddScoped<IVendorService,VendorService>();
@@ -36,6 +73,13 @@ namespace PrintingHousePL
             builder.Services.AddScoped<IStockTransactionService,StockTransactionService>();
             builder.Services.AddScoped<ISalesInvoiceService,SalesInvoiceService>();
             builder.Services.AddScoped<ISalesPersonService,SalesPersonService>();
+            builder.Services.AddScoped<IJournalEntryService, JournalEntryService>();
+            builder.Services.AddScoped<IReceiptService, ReceiptService>();
+            builder.Services.AddScoped<IPaymentService, PaymentService>();
+            builder.Services.AddScoped<ILedgerAccountService, LedgerAccountService>();
+            builder.Services.AddScoped<IClientStatementService,ClientStatementService>();
+            builder.Services.AddScoped<IVendorStatementService,VendorStatementService>();
+
             var app = builder.Build();
 
             // Note: automatic database migration is disabled to avoid PendingModelChanges errors at startup.
@@ -56,11 +100,12 @@ namespace PrintingHousePL
 
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Client}/{action=Index}/{id?}");
+                pattern: "{controller=Account}/{action=Login}/{id?}");
 
             app.Run();
         }

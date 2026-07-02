@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<title>@ViewData["Title"] - ERP</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+	<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+	<link rel="stylesheet" href="~/css/style.css"/>
+	<style>
+		body {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-family: 'Cairo', sans-serif;
+		}
+		.auth-container {
+			width: 100%;
+			max-width: 550px;
+			padding: 20px;
+		}
+		.card {
+			border: none;
+			border-radius: 15px;
+		}
+		.card-body {
+			padding: 3rem;
+		}
+		.btn-primary {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			border: none;
+			padding: 12px 24px;
+			font-weight: 600;
+			border-radius: 8px;
+			font-size: 1rem;
+		}
+		.btn-primary:hover {
+			background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+		}
+		.form-control {
+			border-radius: 8px;
+			border: 1px solid #e0e0e0;
+			padding: 12px 15px;
+			font-size: 1rem;
+		}
+		.form-control:focus {
+			border-color: #667eea;
+			box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+		}
+		.form-label {
+			font-weight: 600;
+			color: #333;
+			margin-bottom: 0.7rem;
+			font-size: 0.95rem;
+		}
+		.card-title {
+			font-size: 1.8rem;
+			font-weight: 700;
+			color: #333;
+		}
+		hr {
+			background-color: #e0e0e0;
+		}
+		p {
+			font-size: 1rem;
+		}
+		a {
+			color: #667eea;
+			font-weight: 600;
+			text-decoration: none;
+		}
+		a:hover {
+			color: #764ba2;
+		}
+		.text-danger {
+			font-size: 0.9rem;
+		}
+		.alert {
+			border-radius: 8px;
+			font-size: 0.95rem;
+		}
+	</style>
+</head>
+<body>
+	<div class="auth-container">
+		@RenderBody()
+	</div>
+
+	<script src="~/lib/jquery/dist/jquery.min.js"></script>
+	<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="~/js/site.js" asp-append-version="true"></script>
+	@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

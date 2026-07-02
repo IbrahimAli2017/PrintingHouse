@@ -1,4 +1,5 @@
-﻿using System;
+﻿using PrintingHouseDAL.Entity.Accounting.JournalEntries;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,6 +22,11 @@ namespace PrintingHouseDAL.Entity
 
         public ICollection<SalesInvoiceItem> Items { get; set; }
             = new List<SalesInvoiceItem>();
+
+
+        public int? JournalEntryId { get; set; }
+
+        public JournalEntry? JournalEntry { get; set; }
     }
     public class SalesInvoiceItem : BaseEntity
     {

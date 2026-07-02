@@ -1,232 +1,122 @@
-@model CreateClientViewModel
+@model PrintingHouseBLL.ViewModels.VendorVm.CreateVendorViewModel
 
 <div class="index-page">
 
-<form asp-action="Create" method="post">
+    <form asp-action="Create" method="post">
 
-    @Html.AntiForgeryToken()
+        @Html.AntiForgeryToken()
 
-    @if (TempData["SuccessMessage"] is not null)
-    {
-        <div class="alert alert-success">
-            @TempData["SuccessMessage"]
-        </div>
-    }
-
-    @if (TempData["ErrorMessage"] is not null)
-    {
-        <div class="alert alert-danger">
-            @TempData["ErrorMessage"]
-        </div>
-    }
-
-    <div asp-validation-summary="All"
-         class="text-danger">
-    </div>
-
-    <div class="card">
-
-        <!-- Header -->
-
-        <div class="card-header">
-
-            <div class="header-icon">
-                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round"
-                          stroke-linejoin="round"
-                          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m14 0h2M5 21H3" />
-                </svg>
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
+        }
 
-            <div>
-                <h1>إضافة عميل جديد</h1>
-                <p>أدخل بيانات العميل لتسجيله في النظام</p>
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
+        }
 
-        </div>
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-        <!-- Client Information -->
+        <div class="card">
 
-        <div class="card-section">
+            <!-- Header -->
 
-            <div class="section-label">
-                بيانات العميل
-            </div>
+            <div class="card-header">
 
-            <div class="grid-2">
-
-                <div class="field">
-
-                    <label asp-for="Name">
-                        اسم العميل
-                    </label>
-
-                    <div class="field-wrap">
-
-                        <input asp-for="Name"
-                               class="form-control"
-                               placeholder="اسم الشركة أو العميل" />
-
-                    </div>
-
-                    <span asp-validation-for="Name"
-                          class="text-danger">
-                    </span>
-
+                <div class="header-icon">
+                    <svg fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m14 0h2M5 21H3" />
+                    </svg>
                 </div>
 
-                <div class="field">
-
-                    <label asp-for="CommercialRegister">
-                        السجل التجاري
-                    </label>
-
-                    <div class="field-wrap">
-
-                        <input asp-for="CommercialRegister"
-                               class="form-control"
-                               placeholder="السجل التجاري" />
-
-                    </div>
-
-                    <span asp-validation-for="CommercialRegister"
-                          class="text-danger">
-                    </span>
-
+                <div>
+                    <h1>إضافة مورد جديد</h1>
+                    <p>أدخل بيانات المورد لتسجيله في النظام</p>
                 </div>
 
             </div>
 
-        </div>
+            @Html.ValidationMessage("Invalid Model", new { @class = "text-danger" })
 
-        <!-- Address -->
+            <!-- Vendor Information -->
 
-        <div class="card-section">
+            <div class="card-section">
 
-            <div class="section-label">
-                العنوان
-            </div>
-
-            <div class="grid-2">
-
-                <div class="field">
-
-                    <label asp-for="City">
-                        المدينة
-                    </label>
-
-                    <div class="field-wrap">
-
-                        <input asp-for="City"
-                               class="form-control"
-                               placeholder="القاهرة" />
-
-                    </div>
-
-                    <span asp-validation-for="City"
-                          class="text-danger">
-                    </span>
-
+                <div class="section-label">
+                    بيانات المورد
                 </div>
 
-                <div class="field">
+                <div class="grid-2">
 
-                    <label asp-for="Street">
-                        الشارع
-                    </label>
+                    <div class="field">
 
-                    <div class="field-wrap">
+                        <label asp-for="Name"></label>
 
-                        <input asp-for="Street"
-                               class="form-control"
-                               placeholder="شارع التحرير" />
+                        <div class="field-wrap">
 
-                    </div>
+                            <svg class="icon"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 viewBox="0 0 24 24">
 
-                    <span asp-validation-for="Street"
-                          class="text-danger">
-                    </span>
+                                <path stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16" />
 
-                </div>
+                            </svg>
 
-            </div>
-
-        </div>
-
-        <!-- Responsible Persons -->
-
-        <div class="card-section">
-
-            <div class="section-label">
-                الأشخاص المسؤولون
-            </div>
-
-            <button type="button"
-                    id="addPersonBtn"
-                    class="btn btn-outline-primary btn-sm mb-3">
-
-                إضافة شخص مسؤول
-
-            </button>
-
-            <div id="personsContainer"></div>
-
-            <div id="personTemplate" style="display:none;">
-
-                <div class="person-card card mb-3 p-3 border">
-
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-
-                        <strong>
-                            شخص مسؤول
-                        </strong>
-
-                        <button type="button"
-                                class="btn btn-danger btn-sm remove-person">
-
-                            حذف
-
-                        </button>
-
-                    </div>
-
-                    <div class="grid-2">
-
-                        <div class="field">
-
-                            <label>
-                                الاسم
-                            </label>
-
-                            <input name="ResponsiblePersons[__index__].Name"
+                            <input asp-for="Name"
                                    class="form-control"
-                                   required />
+                                   placeholder="اسم الشركة أو المورد" />
 
                         </div>
 
-                        <div class="field">
+                        <span asp-validation-for="Name"
+                              class="text-danger"></span>
 
-                            <label>
-                                الهاتف
-                            </label>
+                    </div>
 
-                            <input name="ResponsiblePersons[__index__].PhoneNumber"
+                    <div class="field">
+
+                        <label asp-for="CommercialRegister"></label>
+
+                        <div class="field-wrap">
+
+                            <svg class="icon"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 viewBox="0 0 24 24">
+
+                                <path stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+
+                            </svg>
+
+                            <input asp-for="CommercialRegister"
                                    class="form-control"
-                                   required />
+                                   placeholder="السجل التجاري (اختياري)" />
 
                         </div>
 
-                        <div class="field"
-                             style="grid-column:1/-1;">
-
-                            <label>
-                                الوصف
-                            </label>
-
-                            <input name="ResponsiblePersons[__index__].Description"
-                                   class="form-control" />
-
-                        </div>
+                        <span asp-validation-for="CommercialRegister"
+                              class="text-danger"></span>
 
                     </div>
 
@@ -234,78 +124,384 @@
 
             </div>
 
+            <!-- Address -->
+
+            <div class="card-section">
+
+                <div class="section-label">
+                    العنوان
+                </div>
+
+                <div class="grid-2">
+
+                    <div class="field">
+
+                        <label asp-for="City"></label>
+
+                        <div class="field-wrap">
+
+                            <svg class="icon"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 viewBox="0 0 24 24">
+
+                                <path stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+
+                                <path stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+
+                            </svg>
+
+                            <input asp-for="City"
+                                   class="form-control"
+                                   placeholder="مثال: القاهرة" />
+
+                        </div>
+
+                        <span asp-validation-for="City"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="field">
+
+                        <label asp-for="Street"></label>
+
+                        <div class="field-wrap">
+
+                            <svg class="icon"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 viewBox="0 0 24 24">
+
+                                <path stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+
+                            </svg>
+
+                            <input asp-for="Street"
+                                   class="form-control"
+                                   placeholder="مثال: شارع التحرير" />
+
+                        </div>
+
+                        <span asp-validation-for="Street"
+                              class="text-danger"></span>
+
+                    </div>
+
+                </div>
+
+            </div>
+            <!-- Responsible Persons -->
+
+<div class="card-section">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <div class="section-label mb-0">
+            الأشخاص المسؤولون
         </div>
 
-        <!-- Actions -->
+        <button type="button"
+                id="addPersonBtn"
+                class="btn btn-primary btn-sm">
 
-        <div class="card-actions">
+            <i class="ti ti-plus"></i>
 
-            <button type="submit"
-                    class="btn btn-primary">
+            إضافة شخص مسؤول
 
-                إضافة عميل
-
-            </button>
-
-            <a asp-action="Index"
-               class="btn btn-ghost">
-
-                إلغاء
-
-            </a>
-
-        </div>
+        </button>
 
     </div>
 
-</form>
+    <div id="personsContainer">
+
+    </div>
+
+    <!-- Template -->
+
+    <template id="personTemplate">
+
+        <div class="person-card card border mb-3">
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <h6 class="mb-0">
+
+                        <i class="ti ti-user"></i>
+
+                        شخص مسؤول
+
+                    </h6>
+
+                    <button type="button"
+                            class="btn btn-outline-danger btn-sm remove-person">
+
+                        <i class="ti ti-trash"></i>
+
+                        حذف
+
+                    </button>
+
+                </div>
+
+                <div class="grid-2">
+
+                    <!-- Name -->
+
+                    <div class="field">
+
+                        <label>الاسم</label>
+
+                        <div class="field-wrap">
+
+                            <input type="text"
+                                   name="ResponsiblePersons[__index__].Name"
+                                   class="form-control"
+                                   placeholder="اسم الشخص المسؤول" />
+
+                        </div>
+
+                        <span class="text-danger"
+                              data-valmsg-for="ResponsiblePersons[__index__].Name"
+                              data-valmsg-replace="true"></span>
+
+                    </div>
+
+                    <!-- Phone -->
+
+                    <div class="field">
+
+                        <label>رقم الهاتف</label>
+
+                        <div class="field-wrap">
+
+                            <input type="text"
+                                   name="ResponsiblePersons[__index__].PhoneNumber"
+                                   class="form-control"
+                                   dir="ltr"
+                                   placeholder="01000000000" />
+
+                        </div>
+
+                        <span class="text-danger"
+                              data-valmsg-for="ResponsiblePersons[__index__].PhoneNumber"
+                              data-valmsg-replace="true"></span>
+
+                    </div>
+
+                    <!-- Email -->
+
+                    <div class="field">
+
+                        <label>البريد الإلكتروني</label>
+
+                        <div class="field-wrap">
+
+                            <input type="email"
+                                   name="ResponsiblePersons[__index__].Email"
+                                   class="form-control"
+                                   placeholder="example@company.com" />
+
+                        </div>
+
+                        <span class="text-danger"
+                              data-valmsg-for="ResponsiblePersons[__index__].Email"
+                              data-valmsg-replace="true"></span>
+
+                    </div>
+
+                    <!-- Description -->
+
+                    <div class="field">
+
+                        <label>الوصف</label>
+
+                        <div class="field-wrap">
+
+                            <input type="text"
+                                   name="ResponsiblePersons[__index__].Description"
+                                   class="form-control"
+                                   placeholder="مدير المشتريات" />
+
+                        </div>
+
+                        <span class="text-danger"
+                              data-valmsg-for="ResponsiblePersons[__index__].Description"
+                              data-valmsg-replace="true"></span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </template>
 
 </div>
+            <!-- Responsible Persons -->
+            <div class="card-section">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="section-label mb-0">الأشخاص المسؤولون</div>
 
-@section Scripts
-{ <partial name="_ValidationScriptsPartial" />
+                    <button type="button"
+                            id="addPersonBtn"
+                            class="btn btn-outline-primary btn-sm">
+                        <i class="ti ti-plus"></i>
+                        إضافة شخص
+                    </button>
+                </div>
 
-<script>
+                <div id="personsContainer"></div>
 
-    (function () {
+                <!-- Template -->
+                <template id="personTemplate">
+                    <div class="person-card border rounded p-3 mb-3">
 
-        let index = 0;
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">
+                                <i class="ti ti-user"></i>
+                                شخص مسؤول
+                            </h6>
 
-        const addBtn =
-            document.getElementById('addPersonBtn');
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger remove-person">
+                                <i class="ti ti-trash"></i>
+                                حذف
+                            </button>
+                        </div>
 
-        const container =
-            document.getElementById('personsContainer');
+                        <div class="grid-2">
 
-        const template =
-            document.getElementById('personTemplate').innerHTML;
+                            <div class="field">
+                                <label>الاسم</label>
+                                <div class="field-wrap">
+                                    <input type="text"
+                                           class="form-control"
+                                           name="ResponsiblePersons[__index__].Name"
+                                           placeholder="اسم الشخص المسؤول" />
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label>رقم الهاتف</label>
+                                <div class="field-wrap">
+                                    <input type="text"
+                                           class="form-control"
+                                           dir="ltr"
+                                           name="ResponsiblePersons[__index__].PhoneNumber"
+                                           placeholder="01000000000" />
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label>البريد الإلكتروني</label>
+                                <div class="field-wrap">
+                                    <input type="email"
+                                           class="form-control"
+                                           name="ResponsiblePersons[__index__].Email"
+                                           placeholder="example@mail.com" />
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label>الوصف</label>
+                                <div class="field-wrap">
+                                    <input type="text"
+                                           class="form-control"
+                                           name="ResponsiblePersons[__index__].Description"
+                                           placeholder="مدير مشتريات - محاسب ..." />
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </template>
+            </div>
+
+            <!-- Buttons -->
+            <div class="card-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-device-floppy"></i>
+                    حفظ المورد
+                </button>
+
+                <a asp-action="Index" class="btn btn-light">
+                    <i class="ti ti-arrow-right"></i>
+                    رجوع
+                </a>
+
+            </div>
+
+        </div>
+    </form>
+</div>
+
+@section Scripts{
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        let personIndex = 0;
+
+        const container = document.getElementById("personsContainer");
+        const template = document.getElementById("personTemplate");
+        const addBtn = document.getElementById("addPersonBtn");
 
         function addPerson() {
 
-            let html =
-                template.replace(/__index__/g, index);
+            const clone = template.content.cloneNode(true);
 
-            const div =
-                document.createElement('div');
+            clone.querySelectorAll("[name]").forEach(function (element) {
 
-            div.innerHTML = html;
+                element.name = element.name.replace("__index__", personIndex);
 
-            container.appendChild(div);
+            });
 
-            div.querySelector('.remove-person')
-                .addEventListener('click',
-                    () => div.remove());
+            container.appendChild(clone);
 
-            index++;
+            personIndex++;
+
+            if ($.validator && $.validator.unobtrusive) {
+
+                $.validator.unobtrusive.parse(container);
+
+            }
         }
 
-        addBtn.addEventListener('click',
-            addPerson);
+        addBtn.addEventListener("click", function () {
 
+            addPerson();
+
+        });
+
+        container.addEventListener("click", function (e) {
+
+            if (e.target.closest(".remove-person")) {
+
+                e.target.closest(".person-card").remove();
+
+            }
+
+        });
+
+        // Create first responsible person automatically
         addPerson();
 
-    })();
-
-</script>
+    </script>
 
 }

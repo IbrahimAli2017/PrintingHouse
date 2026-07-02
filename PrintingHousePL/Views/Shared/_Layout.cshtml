@@ -43,6 +43,26 @@
 			</div>
 		</div>
 
+		<!-- معلومات المستخدم -->
+		@if (User.Identity?.IsAuthenticated == true)
+		{
+			<div class="user-info p-3 border-bottom">
+				<div class="d-flex align-items-center justify-content-between">
+					<div>
+						<p class="mb-0 fw-bold">@User.Identity.Name</p>
+						<small class="text-muted">مستخدم</small>
+					</div>
+					<i class="ti ti-user-circle fs-5"></i>
+				</div>
+				<form asp-controller="Account" asp-action="Logout" method="post" class="mt-2">
+					<button type="submit" class="btn btn-sm btn-outline-danger w-100">
+						<i class="ti ti-logout"></i>
+						تسجيل الخروج
+					</button>
+				</form>
+			</div>
+		}
+
 		<!-- الروابط الرئيسية -->
 		<span class="nav-section-label">القوائم الرئيسية</span>
 		<nav class="nav flex-column">
@@ -60,6 +80,16 @@
 			<a class="nav-link nav-item-link @(currentController == "Workorder" ? "active" : "")" asp-controller="Workorder" asp-action="Index">
 				<i class="ti ti-users"></i>
 				اوامر العمل
+			</a>
+
+			<a class="nav-link nav-item-link @(currentController == "Receipt" ? "active" : "")" asp-controller="Receipt" asp-action="Index">
+				<i class="ti ti-users"></i>
+				 مدفوعات العملاء
+			</a>
+
+			<a class="nav-link nav-item-link @(currentController == "Payment" ? "active" : "")" asp-controller="Payment" asp-action="Index">
+				<i class="ti ti-users"></i>
+				 مدفوعات الموردين
 			</a>
 			<div class="nav-group">
 
@@ -109,7 +139,7 @@
 				<i class="ti ti-receipt"></i>
 				فواتير البيع
 			</a>
-			<a class="nav-link nav-item-link @(currentController == "SalesPerson=" ? "active" : "")"
+			<a class="nav-link nav-item-link @(currentController == "SalesPerson" ? "active" : "")"
 				   asp-controller="SalesPerson"
 				   asp-action="Index">
 								<i class="ti ti-user-dollar"></i>

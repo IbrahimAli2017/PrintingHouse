@@ -34,7 +34,7 @@ namespace PrintingHouseBLL.ViewModels
 
         public string? SalesPersonName { get; set; }
 
-        public string Notes { get; set; }
+        public string Notes { get; set; } = string.Empty;
         public WorkOrderStatus Status { get; set; }
         = WorkOrderStatus.Draft;
         public string StatusName
@@ -79,7 +79,7 @@ namespace PrintingHouseBLL.ViewModels
 
         public DateTime WorkOrderDate { get; set; } = DateTime.Today;
 
-        public string? Notes { get; set; }
+        public string? Notes { get; set; } = string.Empty;
 
 
         [Required(ErrorMessage = "يجب اضافة الاسم")]

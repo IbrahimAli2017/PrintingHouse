@@ -1,13 +1,14 @@
 using System;
-using PrintingHouseBLL.ViewModels;
 using System.Collections.Generic;
+using PrintingHouseBLL.ViewModels.ClientVm;
+using PrintingHouseBLL.ViewModels.VendorVm;
 
 namespace PrintingHouseBLL.Services
 {
     public interface IVendorService
     {
-        IEnumerable<ClientViewModel> GetAllVendors();
-        IEnumerable<ClientViewModel> SearchVendors(string? query);
+        IEnumerable<VendorViewModel> GetAllVendors();
+        IEnumerable<VendorViewModel> SearchVendors(string? query);
         bool CreateVendor(CreateVendorViewModel vendorViewModel);
         bool CommercialRegisterExists(string? commercialRegister);
         bool PhoneNumberExists(string phoneNumber);

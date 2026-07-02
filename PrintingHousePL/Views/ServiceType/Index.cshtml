@@ -1,121 +1,191 @@
 @model IEnumerable<PrintingHouseDAL.Entity.ServiceType>
 
 @{
-	ViewData["Title"] = "انواع الخدمات";
+    ViewData["Title"] = "أنواع الخدمات";
 }
 
-@if (TempData["SuccessMessage"] is not null)
+@if (TempData["SuccessMessage"] != null)
 {
-	<div id="Alert" class="alert alert-success alert-dismissible fade show">
-		@TempData["SuccessMessage"]
-		<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-	</div>
+    <div id="Alert" class="alert alert-success alert-dismissible fade show">
+        <i class="ti ti-circle-check me-2"></i>
+        @TempData["SuccessMessage"]
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+    </div>
 }
 
 <div class="index-page">
-	<div class="page-header">
-		<div>
-			<h2>انواع الخدمات</h2>
-			<p>ادارة انواع الخدمات المستخدمة في الفواتير</p>
-		</div>
 
-		<div class="d-flex align-items-center gap-3">
-			<a asp-action="Create" class="btn btn-primary">اضافة نوع خدمة</a>
-		</div>
-	</div>
+    <!-- Page Header -->
 
-	<div class="table-card">
-		<div class="table-responsive">
-			@if (Model is not null && Model.Any())
-			{
-				<table class="table align-middle">
-					<thead>
-						<tr>
-							<th class="text-center" style="width: 50px;">#</th>
-							<th>الاسم</th>
-							<th class="text-center" style="width: 120px;">أجراءات</th>
-						</tr>
-					</thead>
-					<tbody>
-						@{ int count = 1; }
-						@foreach(var it in Model)
-						{
-							<tr>
-								<td class="text-center fw-bold text-muted">@count.ToString("D2")</td>
-								<td>@it.Name</td>
-								<td class="text-center">
-									<div class="dropdown">
-										<button class="btn btn-sm btn-ghost dropdown-toggle" type="button" id="actionsDropdown@it.Id" data-bs-toggle="dropdown" aria-expanded="false">
-											<i class="ti ti-dots"></i>
-										</button>
-										<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="actionsDropdown@it.Id">
-											<li>
-												<a class="dropdown-item d-flex align-items-center" asp-action="Edit" asp-route-id="@it.Id">
-													<i class="ti ti-edit text-muted" aria-hidden="true"></i>
-													<span class="flex-grow-1 text-end">تعديل</span>
-												</a>
-											</li>
-											<li>
-												<a href="#" class="dropdown-item d-flex align-items-center service-delete-btn" data-id="@it.Id" data-name="@it.Name">
-													<i class="ti ti-trash text-muted" aria-hidden="true"></i>
-													<span class="flex-grow-1 text-end">حذف</span>
-												</a>
-											</li>
-										</ul>
-									</div>
-								</td>
-							</tr>
-							count++;
-						}
-					</tbody>
-				</table>
-			}
-			else
-			{
-				<div class="text-center py-5">
-					<i class="ti ti-tools display-1 text-muted"></i>
-					<h4 class="mt-3 text-muted">لا توجد انواع خدمات</h4>
-				</div>
-			}
-		</div>
-	</div>
+    <div class="page-header">
+
+        <div>
+
+            <h2>
+                أنواع الخدمات
+            </h2>
+
+            <p>
+                أنواع الخدمات المعرفة مسبقاً داخل النظام
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Lookup Card -->
+
+    <div class="row justify-content-center">
+
+        <div class="col-xl-6 col-lg-7 col-md-9">
+
+            <div class="table-card shadow-sm">
+
+                @if (Model != null && Model.Any())
+                {
+                    <div class="table-responsive">
+
+                        <table class="table align-middle mb-0">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th class="text-center"
+                                        style="width:70px;">
+
+                                        #
+
+                                    </th>
+
+                                    <th>
+
+                                        اسم الخدمة
+
+                                    </th>
+
+                                    <th>
+
+                                        الوصف
+
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @{
+                                    int count = 1;
+                                }
+
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+
+                                        <td class="text-center fw-bold text-muted">
+
+                                            @count.ToString("D2")
+
+                                        </td>
+
+                                        <td class="fw-semibold">
+
+                                            <div class="d-flex align-items-center gap-2">
+
+                                                <span class="badge bg-primary-subtle text-primary">
+
+                                                    <i class="ti ti-tool"></i>
+
+                                                </span>
+
+                                                @item.Name
+
+                                            </div>
+
+                                        </td>
+
+                                        <td class="text-muted">
+
+                                            @(string.IsNullOrWhiteSpace(item.Description)
+                                                ? "-"
+                                                : item.Description)
+
+                                        </td>
+
+                                    </tr>
+
+                                    count++;
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+
+                        <i class="ti ti-tools display-2 text-muted"></i>
+
+                        <h4 class="mt-3">
+
+                            لا توجد أنواع خدمات
+
+                        </h4>
+
+                        <p class="text-muted mb-0">
+
+                            لم يتم تعريف أي نوع خدمة داخل النظام.
+
+                        </p>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 
-<!-- Delete confirmation modal for ServiceType -->
-<div class="modal fade" id="serviceDeleteModal" tabindex="-1" aria-hidden="true">
-	<div class="modal-dialog modal-dialog-centered">
-		<div class="modal-content">
-			<div class="modal-header">
-				<h5 class="modal-title">تأكيد الحذف</h5>
-				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-			</div>
-			<div class="modal-body">
-				<p>هل أنت متأكد من حذف <strong id="serviceDeleteItemName"></strong> ؟</p>
-			</div>
-			<div class="modal-footer">
-				<form id="serviceDeleteForm" method="post" asp-action="DeleteConfirmed">
-					@Html.AntiForgeryToken()
-					<input type="hidden" name="id" id="serviceDeleteItemId" />
-					<button type="submit" class="btn btn-danger">حذف</button>
-					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
-				</form>
-			</div>
-		</div>
-	</div>
-</div>
+@section Scripts
+{
+    <script>
 
-<script>
-	document.addEventListener("DOMContentLoaded", function () {
-		document.querySelectorAll('.service-delete-btn').forEach(btn => {
-			btn.addEventListener('click', function (e) {
-				e.preventDefault();
-				const id = this.getAttribute('data-id');
-				const name = this.getAttribute('data-name');
-				document.getElementById('serviceDeleteItemId').value = id;
-				document.getElementById('serviceDeleteItemName').textContent = name;
-				var modal = new bootstrap.Modal(document.getElementById('serviceDeleteModal'));
-				modal.show();
-			});
-		});
-	});
-</script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const alertBox =
+                document.getElementById("Alert");
+
+            if (alertBox) {
+
+                setTimeout(() => {
+
+                    alertBox.style.transition =
+                        "opacity .5s ease";
+
+                    alertBox.style.opacity = "0";
+
+                    setTimeout(() => {
+
+                        alertBox.remove();
+
+                    }, 500);
+
+                }, 2000);
+
+            }
+
+        });
+
+    </script>
+}

@@ -1,0 +1,60 @@
+@model LoginViewModel
+
+@{
+	ViewData["Title"] = "Login";
+	Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="card shadow-lg">
+	<div class="card-body">
+		<h2 class="card-title text-center mb-4">تسجيل الدخول</h2>
+
+		@if (TempData["SuccessMessage"] != null)
+		{
+			<div class="alert alert-success alert-dismissible fade show" role="alert">
+				@TempData["SuccessMessage"]
+				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			</div>
+		}
+
+		<form asp-action="Login" method="post" novalidate>
+			<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert">
+			</div>
+
+			<div class="mb-3">
+				<label asp-for="Email" class="form-label">عنوان البريد الإلكتروني</label>
+				<input asp-for="Email" class="form-control" placeholder="أدخل بريدك الإلكتروني" />
+				<span asp-validation-for="Email" class="text-danger"></span>
+			</div>
+
+			<div class="mb-3">
+				<label asp-for="Password" class="form-label">كلمة المرور</label>
+				<input asp-for="Password" class="form-control" placeholder="أدخل كلمة المرور" />
+				<span asp-validation-for="Password" class="text-danger"></span>
+			</div>
+
+			<div class="mb-3 form-check d-flex justify-content-between align-items-center">
+				<div>
+					<input asp-for="RememberMe" class="form-check-input" id="rememberMe" />
+					<label asp-for="RememberMe" class="form-check-label" for="rememberMe">تذكرني</label>
+				</div>
+				<a asp-action="ForgotPassword" class="text-decoration-none small">هل نسيت كلمة المرور؟</a>
+			</div>
+
+			<button type="submit" class="btn btn-primary w-100 mb-3">تسجيل الدخول</button>
+		</form>
+
+		<hr />
+
+		<p class="text-center mb-0">
+			ليس لديك حساب؟ 
+			<a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="fw-bold">
+				اضغط هنا للتسجيل
+			</a>
+		</p>
+	</div>
+</div>
+
+@section Scripts {
+	@{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -10,11 +10,13 @@ namespace PrintingHouseDAL.Data.UnitOfWork
 {
 	public interface IUnitOfWork
 	{
+
 		int Complete();
 
 		public IGenericRepository<TEntity> GetRepository<TEntity>() where TEntity:BaseEntity,new();
 
-		public IClientRepository ClientRepository { get; }
 		public IVendorRepository VendorRepository { get; }
-	}
+        IClientRepository ClientRepository { get; }
+
+    }
 }

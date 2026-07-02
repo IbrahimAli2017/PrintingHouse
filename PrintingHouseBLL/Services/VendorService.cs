@@ -1,10 +1,13 @@
 using AutoMapper;
 using PrintingHouseBLL.ViewModels;
+using PrintingHouseBLL.ViewModels.VendorVm;
 using PrintingHouseDAL.Data.UnitOfWork;
+using PrintingHouseDAL.Entity;
+using PrintingHouseDAL.Entity.Accounting.LedgerAccounts;
+using PrintingHouseDAL.Shared;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using PrintingHouseDAL.Entity;
-using System;
 
 namespace PrintingHouseBLL.Services
 {
@@ -13,175 +16,345 @@ namespace PrintingHouseBLL.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
 
-        public VendorService(IUnitOfWork unitOfWork, IMapper mapper)
+        public VendorService(
+            IUnitOfWork unitOfWork,
+            IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
         }
 
+        #region Get Methods
+
+        public IEnumerable<VendorViewModel> GetAllVendors()
+        {
+            var vendors = _unitOfWork.VendorRepository
+                .GetVendorsWithResponsiblePersons();
+
+            if (vendors == null || !vendors.Any())
+                return Enumerable.Empty<VendorViewModel>();
+
+            return _mapper.Map<IEnumerable<VendorViewModel>>(vendors);
+        }
+
+        public IEnumerable<VendorViewModel> SearchVendors(string? query)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return GetAllVendors();
+
+            query = query.Trim();
+
+            var vendors = _unitOfWork.VendorRepository
+                .GetVendorsWithResponsiblePersons()
+                .Where(v =>
+                       (!string.IsNullOrWhiteSpace(v.Name) &&
+                        v.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+
+                    || (!string.IsNullOrWhiteSpace(v.CommercialRegister) &&
+                        v.CommercialRegister.Contains(query, StringComparison.OrdinalIgnoreCase))
+
+                    || (v.Address != null &&
+                       (
+                           (!string.IsNullOrWhiteSpace(v.Address.City) &&
+                            v.Address.City.Contains(query, StringComparison.OrdinalIgnoreCase))
+
+                        || (!string.IsNullOrWhiteSpace(v.Address.Street) &&
+                            v.Address.Street.Contains(query, StringComparison.OrdinalIgnoreCase))
+                       ))
+
+                    || (v.ResponsiblePersons != null &&
+                        v.ResponsiblePersons.Any(r =>
+
+                            (!string.IsNullOrWhiteSpace(r.Name) &&
+                             r.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+
+                            ||
+
+                            (!string.IsNullOrWhiteSpace(r.PhoneNumber) &&
+                             r.PhoneNumber.Contains(query))
+
+                            ||
+
+                            (!string.IsNullOrWhiteSpace(r.Email) &&
+                             r.Email.Contains(query, StringComparison.OrdinalIgnoreCase))
+                        ))
+                );
+
+            return _mapper.Map<IEnumerable<VendorViewModel>>(vendors);
+        }
+
+        public VendorViewModel? GetById(int id)
+        {
+            var vendor = _unitOfWork.VendorRepository
+                .GetByIdWithResponsiblePersons(id);
+
+            if (vendor == null)
+                return null;
+
+            return _mapper.Map<VendorViewModel>(vendor);
+        }
+
         public UpdatedVendorViewModel? GetVendorToUpdate(int id)
         {
-            var vendor = _unitOfWork.VendorRepository.GetByIdWithPhoneNumbers(id);
-            if (vendor is null) return null;
-            var vm = new UpdatedVendorViewModel
+            var vendor = _unitOfWork.VendorRepository
+                .GetByIdWithResponsiblePersons(id);
+
+            if (vendor == null)
+                return null;
+
+            return new UpdatedVendorViewModel
             {
                 Id = vendor.Id,
                 Name = vendor.Name,
                 CommercialRegister = vendor.CommercialRegister,
                 City = vendor.Address?.City ?? string.Empty,
                 Street = vendor.Address?.Street ?? string.Empty,
-                ResponsiblePersons = vendor.ResponsiblePersons?.Select(r => new ResponsiblePersonViewModel
-                {
-                    Name = r.Name,
-                    Phone = r.PhoneNumber,
-                    Description = r.Description
-                }).ToList() ?? new List<ResponsiblePersonViewModel>()
+
+                ResponsiblePersons = vendor.ResponsiblePersons
+                    .Select(r => new ResponsiblePersonViewModel
+                    {
+                        Id = r.Id,
+                        Name = r.Name,
+                        PhoneNumber = r.PhoneNumber,
+                        Description = r.Description,
+                        Email = r.Email
+                    })
+                    .ToList()
             };
-            return vm;
         }
 
-        public bool UpdateVendor(int id, UpdatedVendorViewModel updatedVendorViewModel)
-        {
-            if (updatedVendorViewModel == null) return false;
-            try
-            {
-                var vendor = _unitOfWork.VendorRepository.GetByIdWithPhoneNumbers(id);
-                if (vendor is null) return false;
-
-                // check duplicate phone numbers and commercial register
-                var phoneExists = updatedVendorViewModel.ResponsiblePersons.Any(r => isPhoneNumberExist(r.Phone) && !vendor.ResponsiblePersons.Any(vp => vp.PhoneNumber == r.Phone));
-                if (phoneExists) return false;
-                var commExists = !string.IsNullOrEmpty(updatedVendorViewModel.CommercialRegister) && _unitOfWork.GetRepository<Vendor>().GetAll(x => x.CommercialRegister == updatedVendorViewModel.CommercialRegister && x.Id != id).Any();
-                if (commExists) return false;
-
-                vendor.Name = updatedVendorViewModel.Name;
-                vendor.CommercialRegister = updatedVendorViewModel.CommercialRegister ?? string.Empty;
-                if (vendor.Address == null) vendor.Address = new PrintingHouseDAL.Shared.Address();
-                vendor.Address.City = updatedVendorViewModel.City;
-                vendor.Address.Street = updatedVendorViewModel.Street;
-
-                // replace responsible persons
-                var repo = _unitOfWork.GetRepository<ResponsiblePersonEntity>();
-                var existing = vendor.ResponsiblePersons?.ToList() ?? new List<ResponsiblePersonEntity>();
-                foreach (var ex in existing)
-                {
-                    repo.Delete(ex);
-                }
-
-                vendor.ResponsiblePersons = updatedVendorViewModel.ResponsiblePersons.Select(r => new ResponsiblePersonEntity
-                {
-                    Name = r.Name,
-                    PhoneNumber = r.Phone,
-                    Description = r.Description ?? string.Empty
-                }).ToList();
-
-                _unitOfWork.GetRepository<Vendor>().Update(vendor);
-                return _unitOfWork.Complete() > 0;
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-        }
-
-        public IEnumerable<ClientViewModel> GetAllVendors()
-        {
-            var vendors = _unitOfWork.VendorRepository.GetVendorsWithResponsiblePersons();
-            if (vendors is null || !vendors.Any()) return System.Array.Empty<ClientViewModel>();
-            return _mapper.Map<IEnumerable<ClientViewModel>>(vendors);
-        }
-
-        public IEnumerable<ClientViewModel> SearchVendors(string? query)
-        {
-            if (string.IsNullOrWhiteSpace(query)) return GetAllVendors();
-            query = query.Trim();
-
-            var vendors = _unitOfWork.VendorRepository.GetVendorsWithResponsiblePersons()
-                .Where(v => (!string.IsNullOrEmpty(v.Name) && v.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
-                         || (!string.IsNullOrEmpty(v.CommercialRegister) && v.CommercialRegister.Contains(query, StringComparison.OrdinalIgnoreCase))
-                         || (v.ResponsiblePersons != null && v.ResponsiblePersons.Any(r => (!string.IsNullOrEmpty(r.Name) && r.Name.Contains(query, StringComparison.OrdinalIgnoreCase)) || (!string.IsNullOrEmpty(r.PhoneNumber) && r.PhoneNumber.Contains(query))))
-                         || (v.Address != null && ((!string.IsNullOrEmpty(v.Address.City) && v.Address.City.Contains(query, StringComparison.OrdinalIgnoreCase)) || (!string.IsNullOrEmpty(v.Address.Street) && v.Address.Street.Contains(query, StringComparison.OrdinalIgnoreCase))))
-                );
-
-            if (vendors is null || !vendors.Any()) return System.Array.Empty<ClientViewModel>();
-            return _mapper.Map<IEnumerable<ClientViewModel>>(vendors);
-        }
+        #endregion
+        #region Create & Update
 
         public bool CreateVendor(CreateVendorViewModel vendorViewModel)
         {
-            if (vendorViewModel is null) return false;
-            // Validate responsible persons list
-            if (vendorViewModel.ResponsiblePersons == null || !vendorViewModel.ResponsiblePersons.Any()) return false;
-            if (vendorViewModel.ResponsiblePersons.Any(p => string.IsNullOrWhiteSpace(p.Name) || string.IsNullOrWhiteSpace(p.Phone))) return false;
-            if (vendorViewModel.ResponsiblePersons.Any(p => isPhoneNumberExist(p.Phone))) return false;
-            if (isCommercialRegisterExist(vendorViewModel.CommercialRegister ?? "")) return false;
+            if (vendorViewModel == null)
+                return false;
+
+            if (vendorViewModel.ResponsiblePersons == null ||
+                !vendorViewModel.ResponsiblePersons.Any())
+                return false;
+
+            if (vendorViewModel.ResponsiblePersons.Any(x =>
+                string.IsNullOrWhiteSpace(x.Name) ||
+                string.IsNullOrWhiteSpace(x.PhoneNumber)))
+                return false;
+
+            if (vendorViewModel.ResponsiblePersons.Any(x =>
+                isPhoneNumberExist(x.PhoneNumber)))
+                return false;
+
+            if (isCommercialRegisterExist(vendorViewModel.CommercialRegister ?? string.Empty))
+                return false;
+
             try
             {
                 var vendor = new Vendor
                 {
                     Name = vendorViewModel.Name,
                     CommercialRegister = vendorViewModel.CommercialRegister ?? string.Empty,
-                    Address = new PrintingHouseDAL.Shared.Address
+
+                    Address = new Address
                     {
                         City = vendorViewModel.City,
                         Street = vendorViewModel.Street
                     },
-                    ResponsiblePersons = vendorViewModel.ResponsiblePersons.Select(r => new ResponsiblePersonEntity
-                    {
-                        Name = r.Name,
-                        Description = r.Description ?? string.Empty,
-                        PhoneNumber = r.Phone
-                    }).ToList()
+
+                    ResponsiblePersons = vendorViewModel.ResponsiblePersons
+                        .Select(x => new ResponsiblePersonEntity
+                        {
+                            Name = x.Name,
+                            PhoneNumber = x.PhoneNumber,
+                            Description = x.Description,
+                            Email = x.Email
+                        })
+                        .ToList()
                 };
 
+                vendor.LedgerAccount = CreateVendorLedger(vendor);
+
                 _unitOfWork.GetRepository<Vendor>().Add(vendor);
+
                 return _unitOfWork.Complete() > 0;
             }
-            catch (Exception)
+            catch
             {
                 return false;
             }
         }
 
-        public bool CommercialRegisterExists(string? commercialRegister) => isCommercialRegisterExist(commercialRegister ?? "");
-        public bool PhoneNumberExists(string phoneNumber) => isPhoneNumberExist(phoneNumber);
+        public bool UpdateVendor(int id, UpdatedVendorViewModel updatedVendorViewModel)
+        {
+            if (updatedVendorViewModel == null)
+                return false;
+
+            try
+            {
+                var vendor = _unitOfWork.VendorRepository
+                    .GetByIdWithResponsiblePersons(id);
+
+                if (vendor == null)
+                    return false;
+
+                var commercialExists =
+                    !string.IsNullOrWhiteSpace(updatedVendorViewModel.CommercialRegister)
+                    &&
+                    _unitOfWork.GetRepository<Vendor>()
+                        .GetAll(x =>
+                            x.CommercialRegister == updatedVendorViewModel.CommercialRegister &&
+                            x.Id != id)
+                        .Any();
+
+                if (commercialExists)
+                    return false;
+
+                var duplicatePhone =
+                    updatedVendorViewModel.ResponsiblePersons.Any(r =>
+                        isPhoneNumberExist(r.PhoneNumber) &&
+                        !vendor.ResponsiblePersons.Any(v =>
+                            v.PhoneNumber == r.PhoneNumber));
+
+                if (duplicatePhone)
+                    return false;
+
+                vendor.Name = updatedVendorViewModel.Name;
+                vendor.CommercialRegister =
+                    updatedVendorViewModel.CommercialRegister ?? string.Empty;
+
+                vendor.Address ??= new Address();
+
+                vendor.Address.City = updatedVendorViewModel.City;
+                vendor.Address.Street = updatedVendorViewModel.Street;
+
+                var responsibleRepo =
+                    _unitOfWork.GetRepository<ResponsiblePersonEntity>();
+
+                foreach (var person in vendor.ResponsiblePersons.ToList())
+                {
+                    responsibleRepo.Delete(person);
+                }
+
+                vendor.ResponsiblePersons =
+                    updatedVendorViewModel.ResponsiblePersons
+                    .Select(x => new ResponsiblePersonEntity
+                    {
+                        Name = x.Name,
+                        PhoneNumber = x.PhoneNumber,
+                        Description = x.Description,
+                        Email = x.Email,
+                        VendorId = vendor.Id
+                    })
+                    .ToList();
+
+                _unitOfWork.GetRepository<Vendor>().Update(vendor);
+
+                return _unitOfWork.Complete() > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        #endregion
+        #region Delete
 
         public bool DeleteVendor(int id)
         {
             try
             {
-                var vendor = _unitOfWork.VendorRepository.GetByIdWithPhoneNumbers(id);
-                if (vendor == null) return false;
+                var vendor = _unitOfWork.VendorRepository
+                    .GetByIdWithResponsiblePersons(id);
 
-                // Remove responsible persons first (if cascade not configured)
-                if (vendor.ResponsiblePersons != null && vendor.ResponsiblePersons.Any())
+                if (vendor == null)
+                    return false;
+
+                var responsibleRepo =
+                    _unitOfWork.GetRepository<ResponsiblePersonEntity>();
+
+                foreach (var person in vendor.ResponsiblePersons.ToList())
                 {
-                    foreach (var rp in vendor.ResponsiblePersons.ToList())
-                    {
-                        _unitOfWork.GetRepository<ResponsiblePersonEntity>().Delete(rp);
-                    }
+                    responsibleRepo.Delete(person);
                 }
 
                 _unitOfWork.GetRepository<Vendor>().Delete(vendor);
+
                 return _unitOfWork.Complete() > 0;
             }
-            catch (Exception)
+            catch
             {
                 return false;
             }
         }
 
-        // helper methods reused from client service
+        #endregion
+
+        #region Public Validation
+
+        public bool CommercialRegisterExists(string? commercialRegister)
+        {
+            return isCommercialRegisterExist(commercialRegister ?? string.Empty);
+        }
+
+        public bool PhoneNumberExists(string phoneNumber)
+        {
+            return isPhoneNumberExist(phoneNumber);
+        }
+
+        #endregion
+
+        #region Ledger
+
+        private LedgerAccount CreateVendorLedger(Vendor vendor)
+        {
+            return new LedgerAccount
+            {
+                AccountCode = GenerateVendorCode(),
+                AccountName = vendor.Name,
+                AccountType = AccountType.Vendor,
+                IsActive = true
+            };
+        }
+
+        private string GenerateVendorCode()
+        {
+            var count = _unitOfWork
+                .GetRepository<LedgerAccount>()
+                .GetAll(x => x.AccountType == AccountType.Vendor)
+                .Count();
+
+            return $"V{count + 1:D5}";
+        }
+
+        #endregion
+
+        #region Private Helpers
+
         private bool isCommercialRegisterExist(string commercialRegister)
         {
-            if (string.IsNullOrEmpty(commercialRegister)) return false;
-            return _unitOfWork.GetRepository<Vendor>().GetAll(X => X.CommercialRegister == commercialRegister).Any();
+            if (string.IsNullOrWhiteSpace(commercialRegister))
+                return false;
+
+            return _unitOfWork
+                .GetRepository<Vendor>()
+                .GetAll(x => x.CommercialRegister == commercialRegister)
+                .Any();
         }
+
         private bool isPhoneNumberExist(string phoneNumber)
         {
-            if (string.IsNullOrEmpty(phoneNumber)) return false;
-            return _unitOfWork.GetRepository<VendorPhoneNumbers>().GetAll(X => X.PhoneNumber == phoneNumber).Any()
-                || _unitOfWork.GetRepository<ResponsiblePersonEntity>().GetAll(x => x.PhoneNumber == phoneNumber).Any();
+            if (string.IsNullOrWhiteSpace(phoneNumber))
+                return false;
+
+            // If VendorPhoneNumbers has been removed from the project,
+            // keep only the ResponsiblePersonEntity check below.
+
+            return _unitOfWork
+                       .GetRepository<ResponsiblePersonEntity>()
+                       .GetAll(x => x.PhoneNumber == phoneNumber)
+                       .Any();
         }
+
+        #endregion
     }
 }

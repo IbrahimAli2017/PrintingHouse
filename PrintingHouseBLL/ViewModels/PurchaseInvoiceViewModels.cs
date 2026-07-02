@@ -54,10 +54,11 @@ namespace PrintingHouseBLL.ViewModels
         public int? WorkOrderId { get; set; }
 
         public DateTime InvoiceDate { get; set; } = DateTime.Today;
-
+        public int? ServiceTypeId { get; set; }
         public string? Notes { get; set; }
 
         [MinLength(1, ErrorMessage = "يجب إضافة بند واحد على الأقل")]
         public List<PurchaseInvoiceItemViewModel> Items { get; set; } = new();
+
     }
 }

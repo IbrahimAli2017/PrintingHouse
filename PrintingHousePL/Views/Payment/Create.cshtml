@@ -1,0 +1,133 @@
+@model PrintingHouseBLL.ViewModels.Payment.CreatePaymentVoucherViewModel
+
+@{
+    ViewData["Title"] = "إضافة سند دفع";
+}
+
+<div class="index-page">
+
+    <div class="page-header">
+
+        <div>
+            <h2>إضافة سند دفع</h2>
+            <p>إنشاء سند دفع جديد للمورد</p>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-body">
+
+            <form asp-action="Create" method="post">
+             @Html.AntiForgeryToken()
+                <div class="row g-3">
+
+                    <!-- Vendor -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">المورد</label>
+
+                        <select asp-for="VendorId"
+                                class="form-select"
+                                asp-items="ViewBag.Vendors">
+
+                            <option value="">-- اختر المورد --</option>
+
+                        </select>
+
+                        <span asp-validation-for="VendorId" class="text-danger"></span>
+
+                    </div>
+
+                    <!-- Date -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">التاريخ</label>
+
+                        <input asp-for="Date"
+                               type="date"
+                               class="form-control" />
+
+                        <span asp-validation-for="Date" class="text-danger"></span>
+
+                    </div>
+
+                    <!-- Cash Account -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">الحساب النقدي</label>
+
+                        <select asp-for="CashLedgerAccountId"
+                                class="form-select"
+                                asp-items="ViewBag.CashAccounts">
+
+                            <option value="">-- اختر الحساب --</option>
+
+                        </select>
+
+                        <span asp-validation-for="CashLedgerAccountId" class="text-danger"></span>
+
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">المبلغ</label>
+
+                        <input asp-for="Amount"
+                               class="form-control"
+                               type="number"
+                               step="0.01"
+                               min="0" />
+
+                        <span asp-validation-for="Amount" class="text-danger"></span>
+
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="col-md-12">
+
+                        <label class="form-label">ملاحظات</label>
+
+                        <textarea asp-for="Notes"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="اكتب أي ملاحظات..."></textarea>
+
+                    </div>
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="mt-4 d-flex justify-content-end gap-2">
+
+                    <a asp-action="Index"
+                       class="btn btn-light">
+
+                        إلغاء
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        حفظ سند الدفع
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

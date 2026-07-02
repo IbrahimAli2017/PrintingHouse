@@ -8,6 +8,6 @@ namespace PrintingHouseDAL.Data.Repository
     public interface IVendorRepository
     {
         IEnumerable<Vendor> GetVendorsWithResponsiblePersons(Expression<Func<Vendor, bool>>? condition = null);
-        Vendor? GetByIdWithPhoneNumbers(int id);
+        Vendor? GetByIdWithResponsiblePersons(int id);
     }
 }
